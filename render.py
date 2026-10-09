@@ -246,7 +246,7 @@ def group_lines(lines: list[dict], max_chars: int = 220) -> list[dict]:
 # ─── audio ────────────────────────────────────────────────────────────────────
 
 def _ff(*args: str) -> None:
-    r = subprocess.run(["ffmpeg", "-hide_banner", "-y", *args], capture_output=True, text=True)
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-y", *args], capture_output=True, text=True, encoding="utf-8", errors="replace")
     if r.returncode:
         raise RuntimeError(f"ffmpeg lỗi: {r.stderr[-600:]}")
 
@@ -580,7 +580,7 @@ def assemble(d: Path, man: dict) -> None:
     for i, ln in enumerate(lines):
         f = d / "stems" / f"{i + 1:02d}.wav"
         dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
-                                    "-of", "csv=p=0", str(f)], capture_output=True, text=True).stdout)
+                                    "-of", "csv=p=0", str(f)], capture_output=True, text=True, encoding="utf-8", errors="replace").stdout)
         entries.append(f"file '{f}'")
         if _subtitle(ln["text"]):
             srt += _srt_pieces(_subtitle(ln["text"]), t, t + dur)
@@ -602,7 +602,7 @@ def assemble(d: Path, man: dict) -> None:
 
     r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(raw), "-af",
                         "loudnorm=print_format=json", "-f", "null", "-"],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
     measured = float(json.loads(r.stderr[r.stderr.rindex("{"):r.stderr.rindex("}") + 1])["input_i"])
     gain = TARGET_LUFS - measured
     master = f"volume={gain:+.2f}dB,alimiter=limit=0.89:level=false"

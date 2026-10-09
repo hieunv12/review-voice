@@ -1,0 +1,78 @@
+{
+ "id": "tung_mon",
+ "name": "Từng màu / Từng món",
+ "desc": "Hook → mỗi clip 1 màu son / 1 món trong combo, có nhãn riêng (mã màu, tên món) → chốt. Cho swatch son, má hồng, combo, top 3.",
+ "target": 26,
+ "theme": {
+  "accent": "#E0457B"
+ },
+ "transition": {
+  "type": "fade",
+  "dur": 0.2
+ },
+ "fields": {
+  "hook": {
+   "label": "Câu hook",
+   "default": "Màu nào cũng xinh xỉu!"
+  },
+  "items": {
+   "label": "Nhãn từng clip (mỗi dòng 1 cái, VD: JG09 – Hồng đất)",
+   "list": true,
+   "default": ""
+  },
+  "notes": {
+   "label": "Chữ phụ từng clip (mỗi dòng 1 cái, có thể bỏ trống)",
+   "list": true,
+   "default": ""
+  },
+  "cta": {
+   "label": "Câu chốt",
+   "default": "Bạn thích màu nào nhất?"
+  }
+ },
+ "scenes": [
+  {
+   "id": "hook",
+   "dur": 2.4,
+   "motion": "punch",
+   "texts": [
+    {
+     "t": "{hook}",
+     "style": "hook"
+    }
+   ],
+   "from": "first"
+  },
+  {
+   "id": "mon",
+   "each": true,
+   "min_count": 2,
+   "min": 2.0,
+   "max": 4.5,
+   "motion": "zoom_in",
+   "texts": [
+    {
+     "t": "{items}",
+     "style": "label"
+    },
+    {
+     "t": "{notes}",
+     "style": "caption",
+     "start": 0.4
+    }
+   ]
+  },
+  {
+   "id": "cta",
+   "dur": 2.8,
+   "motion": "zoom_out",
+   "texts": [
+    {
+     "t": "{cta}",
+     "style": "cta"
+    }
+   ],
+   "from": "last"
+  }
+ ]
+}

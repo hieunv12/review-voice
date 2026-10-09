@@ -1,0 +1,9 @@
+# Máy chủ (Windows / Mac / Linux): web + Kho media + ElevenLabs + TikTok (adb) + dựng video (ffmpeg).
+# Không gồm VieNeu / mlx-whisper (giọng đọc nội bộ — chỉ chạy trên Mac chip M, xem requirements.txt).
+# cài: uv venv -p 3.12 .venv && uv pip install -r requirements-server.txt --python .venv/<bin|Scripts>/python
+fastapi==0.141.1
+starlette==1.7.0
+uvicorn==0.54.0
+pydantic==2.13.5
+httptools==0.8.0
+uvloop==0.23.0; sys_platform != "win32"

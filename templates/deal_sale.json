@@ -1,0 +1,113 @@
+{
+ "id": "deal_sale",
+ "name": "Deal / Sale",
+ "desc": "Mở đầu bằng giá sốc (giá cũ gạch + giá mới) → cảnh sản phẩm → nhắc lại deal. Cho live sale, mua 1 tặng 1, giá HSSV.",
+ "target": 26,
+ "theme": {
+  "accent": "#E8112D"
+ },
+ "transition": {
+  "type": "cut"
+ },
+ "fields": {
+  "hook": {
+   "label": "Câu hook",
+   "default": "Deal hời quá mấy nàng ơi!"
+  },
+  "old_price": {
+   "label": "Giá gốc",
+   "default": ""
+  },
+  "price": {
+   "label": "Giá deal",
+   "default": ""
+  },
+  "badge": {
+   "label": "Nhãn góc (VD: -30%, Mua 1 tặng 1)",
+   "default": "SALE"
+  },
+  "product": {
+   "label": "Tên sản phẩm",
+   "default": ""
+  },
+  "captions": {
+   "label": "Chữ cho từng cảnh giữa (mỗi dòng 1 cảnh)",
+   "list": true,
+   "default": ""
+  },
+  "cta": {
+   "label": "Câu chốt",
+   "default": "Hốt liền ở giỏ hàng nha!"
+  }
+ },
+ "scenes": [
+  {
+   "id": "hook",
+   "dur": 3.0,
+   "motion": "punch",
+   "texts": [
+    {
+     "t": "{hook}",
+     "style": "hook"
+    },
+    {
+     "t": "{old_price}",
+     "style": "old",
+     "start": 0.4
+    },
+    {
+     "t": "{price}",
+     "style": "price",
+     "start": 0.6
+    },
+    {
+     "t": "{badge}",
+     "style": "tag",
+     "start": 0.2
+    }
+   ]
+  },
+  {
+   "id": "demo",
+   "each": true,
+   "min_count": 2,
+   "min": 1.6,
+   "max": 3.6,
+   "motion": "auto",
+   "texts": [
+    {
+     "t": "{product}",
+     "style": "label",
+     "first_only": true
+    },
+    {
+     "t": "{captions}",
+     "style": "caption"
+    }
+   ]
+  },
+  {
+   "id": "cta",
+   "dur": 3.4,
+   "motion": "zoom_in",
+   "in": "fade",
+   "in_dur": 0.25,
+   "texts": [
+    {
+     "t": "{badge}",
+     "style": "tag"
+    },
+    {
+     "t": "{price}",
+     "style": "price",
+     "start": 0.2
+    },
+    {
+     "t": "{cta}",
+     "style": "cta",
+     "start": 0.5
+    }
+   ]
+  }
+ ]
+}

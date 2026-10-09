@@ -58,12 +58,17 @@ class PostError(RuntimeError):
 
 
 def adb_bin() -> str:
-    return shutil.which("adb") or str(Path.home() / "Library/Android/sdk/platform-tools/adb")
+    """adb trong PATH → tools/platform-tools đi kèm dự án → Android SDK mặc định (Mac / Windows)."""
+    exe = "adb.exe" if os.name == "nt" else "adb"
+    cands = (Path(__file__).resolve().parent / "tools" / "platform-tools" / exe,
+             Path(os.environ.get("LOCALAPPDATA", "")) / "Android" / "Sdk" / "platform-tools" / exe,
+             Path.home() / "Library/Android/sdk/platform-tools" / exe)
+    return shutil.which("adb") or next((str(c) for c in cands if c.is_file()), exe)
 
 
 def devices() -> list[dict]:
     try:
-        out = subprocess.run([adb_bin(), "devices", "-l"], capture_output=True, text=True, timeout=10).stdout
+        out = subprocess.run([adb_bin(), "devices", "-l"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=10).stdout
     except (OSError, subprocess.TimeoutExpired):
         return []
     res = []
@@ -109,7 +114,7 @@ class Phone:
 
     # ─── adb ──────────────────────────────────────────────
     def adb(self, *args, timeout=60, check=True) -> str:
-        r = subprocess.run([adb_bin(), "-s", self.serial, *args], capture_output=True, text=True, timeout=timeout)
+        r = subprocess.run([adb_bin(), "-s", self.serial, *args], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout)
         if check and r.returncode:
             raise PostError(f"adb {' '.join(args[:3])}: {(r.stderr or r.stdout).strip()[:200]}")
         return r.stdout
@@ -357,7 +362,7 @@ def _open_gallery(ph: Phone, timeout=60):
 
 def video_duration(path: Path) -> float:
     out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
-                         capture_output=True, text=True, timeout=30).stdout.strip()
+                         capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30).stdout.strip()
     try:
         return float(out)
     except ValueError:

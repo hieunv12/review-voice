@@ -2,9 +2,15 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Review Voice">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="/static/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/static/icon-192.png">
+<link rel="manifest" href="/manifest.webmanifest">
 <title>Review Voice</title>
 <style>
 :root{
@@ -24,6 +30,7 @@ main{display:grid;grid-template-columns:minmax(360px,5fr) 7fr;gap:16px;padding:1
 @media (max-width:980px){main{grid-template-columns:minmax(0,1fr)}}
 main>*{min-width:0}
 html,body{max-width:100%;overflow-x:hidden}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* chặn chạm đúp phóng to */
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
 .card h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);margin:0 0 12px;font-weight:600}
 label{font-size:12px;color:var(--mut);display:block;margin-bottom:4px}
@@ -116,9 +123,252 @@ kbd{background:var(--chip);border:1px solid var(--line);border-radius:4px;paddin
 .nav{display:flex;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:2px}
 .nav button{border:0;background:none;padding:5px 12px;border-radius:7px;color:var(--mut)}
 .nav button.on{background:var(--chip);color:var(--acc2)}
+.nav button svg{display:none}
+.nav button[hidden]{display:none!important}
+.nav button{position:relative}
+.nav .dot{position:absolute;top:3px;right:4px;width:8px;height:8px;border-radius:50%;background:var(--err);box-shadow:0 0 0 2px var(--bg)}
+/* ─── ElevenLabs ─── */
+body.view-el main,body.view-el #projects,body.view-el #status{display:none!important}
+body:not(.view-el) #viewEl{display:none}
+#viewEl{padding:12px 16px}
+.el-top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.el-stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.el-stat small{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.6px}
+.el-stat b{font-size:22px;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.el-stat span{color:var(--mut);font-size:12px}
+.el-alert{background:#2a1416;border:1px solid #5a2a2e;color:#ffb3b3;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:13px}
+.el-alert.warn{background:#2a2412;border-color:#5a4a1a;color:var(--acc2)}
+.el-grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(300px,2fr);gap:12px;align-items:start}
+.el-grid>div{display:flex;flex-direction:column;gap:12px;min-width:0}
+.el-h{display:flex;align-items:center;gap:8px;margin-bottom:10px}.el-h h2{margin:0}.el-h .sp{flex:1}
+.el-keys{display:flex;flex-direction:column;gap:8px}
+.el-key{background:var(--panel2);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.el-key.st-ok{border-left-color:var(--ok)}.el-key.st-low{border-left-color:var(--acc)}
+.el-key.st-exhausted,.el-key.st-invalid,.el-key.st-blocked,.el-key.st-error{border-left-color:var(--err)}
+.el-key.off{opacity:.55}
+.el-k1{display:flex;align-items:center;gap:8px;min-width:0}
+.el-k1 b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.el-k1 .sp{flex:1}
+.el-ord{width:22px;height:22px;border-radius:50%;background:var(--chip);display:inline-flex;align-items:center;justify-content:center;font-size:11px;color:var(--mut);flex:none}
+.el-chip{font-size:11px;padding:1px 8px;border-radius:99px;background:var(--chip);color:var(--mut);white-space:nowrap}
+.el-chip.ok{background:#12301f;color:var(--ok)}.el-chip.low{background:#3a2f12;color:var(--acc2)}
+.el-chip.bad{background:#3a1619;color:#ff9a9a}.el-chip.use{background:var(--acc);color:#1a1300;font-weight:700}
+.el-k2{font-size:12px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.el-k2 code{color:var(--txt)}
+.el-bar{height:6px;background:var(--line);border-radius:9px;overflow:hidden}
+.el-bar i{display:block;height:100%;background:var(--ok)}
+.st-low .el-bar i{background:var(--acc)}.st-exhausted .el-bar i{background:var(--err)}
+.el-k3{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums;gap:8px}
+.el-k3 b{color:var(--txt)}
+.el-note{font-size:12px;color:#ff9a9a}
+.el-ops{display:flex;gap:4px;flex-wrap:wrap}
+.el-ops button{padding:3px 9px;font-size:12px}
+.el-edit{display:grid;grid-template-columns:1fr 1fr auto auto;gap:6px}
+.el-edit input,.el-edit select{padding:6px 8px;font-size:13px}
+.sw{position:relative;width:38px;height:22px;flex:none;margin:0}
+.sw input{opacity:0;width:0;height:0;position:absolute}
+.sw i{position:absolute;inset:0;background:var(--line);border-radius:99px;transition:.15s;cursor:pointer}
+.sw i::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s}
+.sw input:checked+i{background:var(--ok)}.sw input:checked+i::after{transform:translateX(16px)}
+.el-add{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.el-add summary{cursor:pointer;color:var(--acc2);font-weight:600;font-size:13px}
+#elNewKey{margin-top:10px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;-webkit-text-security:disc}
+#elNewKey:focus{-webkit-text-security:none}
+.el-ev{display:flex;flex-direction:column;max-height:420px;overflow:auto}
+.el-ev div{display:grid;grid-template-columns:18px 1fr auto;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:12px}
+.el-ev div:last-child{border-bottom:0}
+.el-ev time{color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.el-ev .error span{color:#ff9a9a}.el-ev .warn span{color:var(--acc2)}
+#elText{min-height:70px;margin-bottom:8px}
+#elAudio{width:100%;margin-top:10px}
+@media (max-width:900px){.el-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){
+  #viewEl{padding:max(10px, env(safe-area-inset-top)) 10px 150px}
+  body.view-el>header{padding:0;border:0;min-height:0;position:static}
+  body.view-el>header>.sp{display:none}
+  .el-top{grid-template-columns:1fr 1fr;gap:8px}.el-top .el-stat:first-child{grid-column:1/-1}
+  .el-stat b{font-size:18px;white-space:normal}
+  .el-edit{grid-template-columns:1fr 1fr}
+}
+/* ─── nơi lưu kho ─── */
+.st-cur{font-size:12px;color:var(--mut);margin-bottom:12px;overflow-wrap:anywhere}
+.st-cur code{color:var(--txt)}
+.st-roots{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.st-roots button{padding:3px 10px;font-size:12px}
+.st-browse{border:1px solid var(--line);border-radius:8px;max-height:220px;overflow:auto;font-size:13px}
+.st-browse div{padding:7px 10px;border-bottom:1px solid var(--line);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-browse div:hover{background:var(--panel2)}
+.st-browse div:last-child{border-bottom:0}
+.st-browse .up{color:var(--acc2)}
+@keyframes sheet-up{from{transform:translateY(100%)}to{transform:none}}
 body.view-tt main,body.view-tt #projects,body.view-tt #status{display:none!important}
 body:not(.view-tt) #viewTt{display:none}
-#viewTt{padding:16px 20px;max-width:1500px;margin:0 auto}
+#viewTt{padding:12px 16px}
+/* ─── dựng video (template) ─── */
+body.view-tpl main,body.view-tpl #projects,body.view-tpl #status{display:none!important}
+body:not(.view-tpl) #viewTpl{display:none}
+#viewTpl{display:grid;grid-template-columns:minmax(380px,6fr) 5fr;gap:16px;padding:12px 16px;align-items:start}
+@media (max-width:980px){#viewTpl{grid-template-columns:minmax(0,1fr);padding:10px}}
+#viewTpl>*{min-width:0}
+#viewTpl h2{margin-top:18px}#viewTpl h2:first-child{margin-top:0}
+.tp-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.tp-card{text-align:left;white-space:normal;padding:10px 12px;border-radius:10px;background:var(--panel2);display:flex;flex-direction:column;gap:3px}
+.tp-card b{font-size:14px;display:flex;justify-content:space-between;gap:6px}
+.tp-card b span{font-weight:400;color:var(--mut);font-size:12px}
+.tp-card small{color:var(--mut);font-size:12px;line-height:1.4}
+.tp-card.on{border-color:var(--acc);background:#221d12}
+.tp-card.on b{color:var(--acc2)}
+.tp-clips{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.tp-clip{display:grid;grid-template-columns:22px 40px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:6px 8px}
+.tp-clip .n{color:var(--mut);font-size:12px;text-align:center;font-variant-numeric:tabular-nums}
+.tp-clip video{width:40px;height:70px;object-fit:cover;border-radius:5px;background:#000;display:block}
+.tp-clip .nm{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tp-clip .sub{font-size:12px;color:var(--mut);display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:3px}
+.tp-clip .sub select{width:auto;padding:2px 6px;font-size:12px}
+.tp-clip .up{height:3px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:5px}
+.tp-clip .up i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+.tp-clip .up.ok{display:none}
+.tp-clip .ops{display:flex;gap:4px}
+.tp-clip .ops button{padding:3px 8px;font-size:12px}
+.tp-clip.err{border-color:var(--err)}
+.tp-f{margin-bottom:10px}
+.tp-f textarea{min-height:76px}
+.tp-res video{display:block;width:100%;max-width:360px;max-height:72dvh;margin:0 auto 12px;background:#000;border-radius:10px}
+.tp-res .meta{text-align:center}
+.tp-warn{background:#2a2412;border:1px solid #5a4a1a;color:var(--acc2);border-radius:8px;padding:8px 10px;font-size:12px;margin-bottom:10px}
+.tp-res .dl{justify-content:center}
+.tp-shots{width:100%;border-collapse:collapse;font-size:12px}
+.tp-shots td{padding:5px 6px;border-top:1px solid var(--line);vertical-align:top}
+.tp-shots td:first-child{color:var(--mut);width:22px;font-variant-numeric:tabular-nums}
+.tp-shots .sc{white-space:nowrap;font-weight:600}
+.tp-shots .t{color:var(--mut)}
+.tp-sheet{width:100%;border-radius:8px;margin-top:12px;display:block}
+/* ─── kho media ─── */
+body.view-media main,body.view-media #projects,body.view-media #status{display:none!important}
+body:not(.view-media) #viewMedia{display:none}
+#viewMedia{padding:12px 16px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;align-items:start}
+.md-side{position:sticky;top:70px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;max-height:calc(100dvh - 90px);overflow:auto}
+.md-side-h{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 8px;font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--mut)}
+.md-side-h button{text-transform:none;letter-spacing:0}
+.md-folders{display:flex;flex-direction:column;gap:2px}
+.md-f{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:8px;cursor:pointer;font-size:13px;border:1px solid transparent;min-width:0}
+.md-f:hover{background:var(--panel2)}
+.md-f.on{background:#221d12;color:var(--acc2)}
+.md-f.over{border-color:var(--acc);background:#2a2412}
+.md-f .fn{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.md-f .fc{color:var(--mut);font-size:11px;font-variant-numeric:tabular-nums}
+.md-f .fa{display:none;gap:2px}
+.md-f:hover .fa,.md-f.on .fa{display:flex}
+.md-f .fa button{padding:0 5px;font-size:11px;border:0;background:none;color:var(--mut)}
+.md-f .fa button:hover{color:var(--acc2)}
+.md-f.sep{margin-top:6px;border-top:1px solid var(--line);border-radius:0;padding:0;height:0;cursor:default}
+.md-main{min-width:0}
+.md-title{font-size:15px;margin-right:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
+.md-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.md-bar select,.md-bar input{width:auto;padding:6px 10px;font-size:13px}
+.md-bar input[type=search]{flex:1 1 160px;max-width:280px}
+.md-bar .sp{flex:1}
+.md-bar #mdStats{font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
+.md-sel{padding:5px 8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:44px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.md-sel>*{flex:none}
+.md-card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;min-width:0;user-select:none}
+.md-card:hover{border-color:#3a4150}
+.md-card.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.md-card .th{aspect-ratio:9/16;background:#000;display:flex;align-items:center;justify-content:center;font-size:30px;color:var(--mut);overflow:hidden}
+.md-card .th img{width:100%;height:100%;object-fit:cover;display:block}
+.md-card .ck{position:absolute;top:6px;left:6px;width:20px;height:20px;accent-color:var(--acc);margin:0;pointer-events:none}
+.md-card .du{position:absolute;top:6px;right:6px;background:#000a;color:#fff;font-size:11px;padding:1px 6px;border-radius:5px;font-variant-numeric:tabular-nums}
+.md-card .inf{padding:6px 8px;min-width:0}
+.md-card .nm{font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.md-card .mt{font-size:11px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.md-card .md-d{display:none}
+.md-card{-webkit-touch-callout:none}
+.md-card .hit{position:absolute;left:0;top:0;width:46px;height:46px;z-index:2;cursor:pointer}
+.md-grid.d-l .md-card .hit{height:auto;bottom:0;width:46px}
+.md-card,.md-card *{-webkit-tap-highlight-color:transparent}
+.md-card .ord{display:none;position:absolute;left:6px;top:30px;background:var(--acc);color:#1a1300;font-weight:700;font-size:11px;padding:0 6px;border-radius:5px}
+.md-card .ord:not(:empty){display:block}
+.seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:2px;gap:2px}
+.seg button{border:0;background:none;padding:4px 9px;font-size:12px;border-radius:6px;color:var(--mut)}
+.seg button.on{background:var(--chip);color:var(--acc2)}
+.md-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.md-grid.d-s{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+.md-grid.d-s .md-card .mt{display:none}
+.md-grid.d-s .md-card .inf{padding:3px 5px}
+.md-grid.d-s .md-card .nm{font-size:11px;font-weight:500}
+.md-grid.d-s .md-card .ck{width:17px;height:17px;top:4px;left:4px}
+.md-grid.d-s .md-card .du{top:4px;right:4px;font-size:10px;padding:0 4px}
+.md-grid.d-l{grid-template-columns:1fr;gap:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.md-grid.d-l .md-card{flex-direction:row;align-items:center;border:0;border-bottom:1px solid var(--line);border-radius:0;gap:10px;padding:4px 12px 4px 38px;min-height:52px}
+.md-grid.d-l .md-card:last-child{border-bottom:0}
+.md-grid.d-l .md-card:hover{background:var(--panel2)}
+.md-grid.d-l .md-card.sel{box-shadow:none;background:#221d12}
+.md-grid.d-l .md-card .th{width:30px;height:44px;aspect-ratio:auto;border-radius:4px;overflow:hidden;font-size:16px;flex:none}
+.md-grid.d-l .md-card .ck{top:50%;transform:translateY(-50%);left:12px;width:17px;height:17px}
+.md-grid.d-l .md-card .du{position:static;background:none;color:var(--mut);order:3;font-size:12px;padding:0;min-width:48px;text-align:right}
+.md-grid.d-l .md-card .ord:not(:empty){position:static;order:2}
+.md-grid.d-l .md-card .inf{flex:1;display:flex;gap:12px;align-items:center;padding:0;min-width:0}
+.md-grid.d-l .md-card .nm{flex:1;font-weight:500;font-size:13px}
+.md-grid.d-l .md-card .mt{font-size:12px;flex:0 1 40%;text-align:right}
+.md-card[draggable=true]{-webkit-user-drag:element}
+@media (max-width:820px){
+  #viewMedia{grid-template-columns:minmax(0,1fr);padding:10px 10px 90px;gap:10px}
+  .md-side{position:static;max-height:none;padding:6px;overflow-x:auto}
+  .md-side-h{display:none}
+  .md-folders{flex-direction:row;gap:4px}
+  .md-f{flex:none;background:var(--panel2);border-color:var(--line);border-radius:99px;padding:5px 11px}
+  .md-f.sep{display:none}.md-f .fa{display:none!important}
+  .md-f.new{color:var(--acc2)}
+  #mdView{display:none}
+  .md-grid.d-l .md-card{min-height:68px;padding:6px 12px 6px 54px;gap:12px}
+  .md-grid.d-l .md-card .hit{width:56px}
+  .md-grid.d-l .md-card .th{width:40px;height:56px;border-radius:6px}
+  .md-grid.d-l .md-card .inf{flex-direction:column;align-items:stretch;justify-content:center;gap:3px}
+  .md-grid.d-l .md-card .nm{font-size:14px;flex:none}
+  .md-grid.d-l .md-card .mt{display:block;text-align:left;flex:none;font-size:12px}
+  .md-grid.d-l .md-card .du{display:none}
+  .md-grid.d-l .md-card .md-d{display:inline}
+  .md-grid.d-l .md-card .ck{width:24px;height:24px;left:16px}
+  #mdSelHint{display:none}
+  #mdUp{position:fixed;right:16px;z-index:20;border-radius:999px;padding:14px 20px;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+  .md-bar .md-title{flex:1 1 100%;max-width:none}
+  .md-bar #mdStats{flex:1 1 100%}
+  .md-bar select,.md-bar input{font-size:16px}
+}
+.md-drop{border:2px dashed var(--line);border-radius:12px;padding:40px 12px;text-align:center;color:var(--mut);cursor:pointer}
+.md-drop:hover,body.view-media.dragging .md-drop{border-color:var(--acc);color:var(--acc2)}
+body.view-media.dragging #viewMedia{outline:2px dashed var(--acc);outline-offset:-6px;border-radius:12px}
+.mu{position:fixed;right:16px;bottom:16px;width:min(360px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 30px #0008;z-index:50;overflow:hidden}
+.mu>header{position:static;padding:10px 12px;gap:8px;font-size:13px;border-bottom:1px solid var(--line);background:var(--panel2);cursor:pointer}
+.mu>header b{flex:1}
+.mu>header span{color:var(--mut);font-variant-numeric:tabular-nums;font-size:12px}
+.mu .rows{max-height:40dvh;overflow:auto}
+.mu.min .rows{display:none}
+.mu .r{padding:7px 12px;border-bottom:1px solid var(--line);font-size:12px}
+.mu .r:last-child{border-bottom:0}
+.mu .r div{display:flex;gap:8px}
+.mu .r .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mu .r .s{color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.mu .r .s.ok{color:var(--ok)}.mu .r .s.err{color:var(--err)}
+.mu .bar{height:3px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:5px}
+.mu .bar i{display:block;height:100%;background:var(--acc);transition:width .25s}
+.md-pv{width:min(460px,100vw - 24px);padding:0}
+.md-pv .media{background:#000;display:flex;justify-content:center}
+.md-pv video,.md-pv img{display:block;max-width:100%;max-height:62dvh}
+.md-pv audio{width:100%;margin:30px 12px}
+.md-pv .body{padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.md-pv .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.md-pv footer{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--line);flex-wrap:wrap}
+.md-pv footer .sp{flex:1}
+.md-pick{width:min(900px,100vw - 24px);max-height:88dvh;padding:0;display:none;flex-direction:column}
+.md-pick[open]{display:flex}
+.md-pick>.md-bar{padding:12px 14px 0;margin:0}
+.md-pick .md-grid{margin:12px 14px;overflow:auto;flex:1;align-content:start}
+.md-pick footer{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--line);align-items:center}
+.md-pick footer .sp{flex:1}
+@media (max-width:700px){.md-bar input[type=search]{max-width:none}.mu{right:8px;bottom:8px}}
+dialog{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:12px}
+dialog::backdrop{background:#000a}
 .tt-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;flex:1;min-width:0}
 .tt-bar input,.tt-bar select{width:auto;padding:6px 10px;font-size:13px}
 .tt-bar button{padding:6px 12px;font-size:13px}
@@ -243,7 +493,11 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 @media (max-width:760px){
   /* header: 2 hàng — [logo · tab · máy · ⚙] / [tìm · lọc ngày]; nút Thêm thành nút nổi */
   body.view-tt>header{flex-wrap:wrap;gap:8px;padding:8px 12px}
-  body.view-tt>header .brand{display:none}
+  body.view-tt>header .brand,body.view-media>header .brand,body.view-tpl>header .brand{display:none}
+  body.view-media>header,body.view-tpl>header{padding:8px 12px}
+  .nav{min-width:0;overflow-x:auto;scrollbar-width:none;flex:0 1 auto}
+  .nav::-webkit-scrollbar{display:none}
+  .nav button{flex:none}
   .nav button{padding:5px 10px}
   body.view-tt .tt-bar{display:contents}
   body.view-tt .tt-bar .sp,body.view-tt #ttStatus{display:none}
@@ -314,12 +568,43 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   .tt-modal>footer #mSave{flex:1}
   .tt-modal>footer .msg:empty{display:none}
 }
+
+/* ─── điện thoại: thanh tab ở đáy, header chỉ còn thao tác, hộp thoại dạng bottom sheet ─── */
+@media (max-width:760px){
+  body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  input,select,textarea{font-size:16px!important}   /* < 16px thì iPhone tự phóng to khi bấm vào ô nhập */
+  header{padding-top:max(8px, env(safe-area-inset-top))}
+  header h1{display:none}
+  body.view-media>header,body.view-tpl>header{padding:0;border:0;min-height:0;position:static}   /* chỉ còn thanh tab đáy */
+  body.view-media>header>.sp,body.view-tpl>header>.sp{display:none}
+  body:not(.view-tt):not(.view-media):not(.view-tpl)>header{padding:max(8px, env(safe-area-inset-top)) 12px 8px}
+  #viewMedia,#viewTpl{padding-top:max(10px, env(safe-area-inset-top))}
+  .nav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(4,1fr);gap:0;
+    border:0;border-top:1px solid var(--line);border-radius:0;padding:4px 4px env(safe-area-inset-bottom);
+    background:rgba(15,17,21,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);overflow:visible}
+  .nav button,.nav button.on{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0 5px;font-size:11px;background:none;border-radius:10px}
+  .nav button.on{color:var(--acc)}
+  .nav button svg{display:block;width:23px;height:23px}
+  #ttAdd,#mdUp{bottom:calc(76px + env(safe-area-inset-bottom))!important}
+  .mu{bottom:calc(72px + env(safe-area-inset-bottom))!important}
+  #viewTt,#viewMedia{padding-bottom:150px!important}
+  .md-sel{position:sticky;top:0;z-index:5}
+  /* bottom sheet */
+  dialog.md-pv,dialog.md-pick,dialog.tt-set,dialog.pv,dialog.tt-modal{margin:auto 0 0;width:100vw;max-width:100vw;border:0;
+    border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding-bottom:env(safe-area-inset-bottom);animation:sheet-up .22s ease-out}
+  dialog.md-pv,dialog.md-pick,dialog.tt-set{max-height:92dvh;overflow:auto}
+  dialog.tt-modal{height:94dvh;max-height:94dvh}
+  dialog.md-pick{height:88dvh}
+  dialog.md-pv::before,dialog.md-pick::before,dialog.tt-set::before,dialog.tt-modal::before{content:"";display:block;width:38px;height:5px;
+    border-radius:9px;background:#3a4150;margin:8px auto 2px;flex:none}
+  .md-pv video,.md-pv img{max-height:50dvh}
+}
 </style>
 </head>
 <body>
 <header>
   <h1>🎙 <b class="brand">Review <span>Voice</span></b></h1>
-  <nav class="nav" id="nav"><button data-view="voice" class="on">Giọng đọc</button><button data-view="tt">TikTok</button></nav>
+  <nav class="nav" id="nav"><button data-view="voice" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg><span>Giọng đọc</span></button><button data-view="media"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg><span>Kho media</span></button><button data-view="tpl" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v16M17 4v16M2 9h5M2 15h5M17 9h5M17 15h5"/></svg><span>Dựng video</span></button><button data-view="el"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10v4M6 6v12M10 3v18M14 8v8M18 5v14M22 10v4"/></svg><span>ElevenLabs</span><i class="dot" id="elDot" hidden></i></button><button data-view="tt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg><span>TikTok</span></button></nav>
   <span id="status" class="loading">đang nạp model…</span>
   <div class="tt-bar" id="ttBar">
     <input id="ttQ" type="search" placeholder="Tìm caption, hashtag…">
@@ -334,6 +619,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     <button id="ttSelEdit" hidden>✎ Sửa đã chọn</button>
     <button id="ttSelDel" hidden>🗑 Xoá đã chọn</button>
     <button class="gear" data-set title="Cài đặt mặc định (caption, hashtag, quyền, lịch)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+    <button id="ttFromMedia" title="Lấy video có sẵn trong Kho media">🗂 Từ kho</button>
     <button class="primary" id="ttAdd">＋ Thêm video</button>
   </div>
     <span class="sp"></span>
@@ -406,6 +692,135 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     </div>
   </div>
 </section>
+
+<section id="viewTpl">
+  <div class="card">
+    <h2>1 · Chọn khuôn</h2>
+    <div class="tp-list" id="tpList"></div>
+    <h2>2 · Cảnh quay <span id="tpCount" style="text-transform:none;letter-spacing:0"></span></h2>
+    <div class="drop small" id="tpDrop">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
+      <div class="dz-desk"><b>Kéo thả clip vào đây</b> hoặc bấm để chọn</div><b class="dz-mob">Chạm để chọn clip</b>
+    </div>
+    <div class="actions" style="margin-top:8px"><button id="tpPick">🗂 Chọn từ kho media</button><span class="hint" style="margin:0">Clip tải lên ở đây cũng được lưu vào kho (thư mục “Dựng video”).</span></div>
+    <input type="file" id="tpFile" accept="video/*,.mp4,.mov,.m4v,.mkv,.webm" multiple hidden>
+    <div class="tp-clips" id="tpClips"></div>
+    <p class="hint">Thứ tự clip = thứ tự cảnh. “Tự xếp”: clip đầu làm hook, clip cuối làm cảnh chốt; chọn tên cảnh để ghim clip vào cảnh đó.</p>
+    <h2>3 · Chữ trên video</h2>
+    <div id="tpFields"></div>
+    <div class="tp-f"><label>Tên video</label><input id="tpName"></div>
+    <div class="actions">
+      <button class="primary" id="tpMake" disabled>▶ Dựng video</button>
+      <span class="sp" style="flex:1"></span>
+      <select id="tpOld" style="width:auto"><option value="">— mở video đã dựng —</option></select>
+    </div>
+    <div class="prog" id="tpProg"><i></i></div>
+    <div class="msg" id="tpMsg"></div>
+  </div>
+  <div class="card">
+    <h2>Kết quả</h2>
+    <div class="empty" id="tpEmpty">Chưa dựng video nào.</div>
+    <div class="tp-res" id="tpRes" hidden>
+      <video id="tpVideo" controls playsinline></video>
+      <div class="meta" id="tpMeta"></div>
+      <div id="tpWarn"></div>
+      <div class="dl"><a id="tpDl" download><button>⬇ Tải MP4</button></a><button id="tpToTt">→ Gửi sang TikTok</button></div>
+      <table class="tp-shots" id="tpShots"></table>
+      <img class="tp-sheet" id="tpSheet" alt="">
+    </div>
+  </div>
+</section>
+
+<section id="viewMedia">
+  <aside class="md-side">
+    <div class="md-side-h"><b>Thư mục</b><button class="sm" id="mdNewF" title="Tạo thư mục mới">＋ Mới</button></div>
+    <div class="md-folders" id="mdFolders"></div>
+  </aside>
+  <div class="md-main">
+    <div class="md-bar">
+      <b class="md-title" id="mdTitle"></b>
+      <select id="mdKind"><option value="">Mọi loại</option><option value="video">Video</option><option value="image">Ảnh</option><option value="audio">Âm thanh</option></select>
+      <input id="mdQ" type="search" placeholder="Tìm tên, thiết bị…">
+      <div class="seg" id="mdView"><button data-v="s" title="Lưới nhỏ">▦ Nhỏ</button><button data-v="m" title="Lưới lớn">▢ Lớn</button><button data-v="l" title="Danh sách">☰ Danh sách</button></div>
+      <span class="sp"></span>
+      <span id="mdStats"></span>
+      <button class="sm" id="mdStoreBtn" title="Chọn thư mục lưu trữ trên máy chủ">⚙ Nơi lưu</button>
+    </div>
+    <div class="md-bar md-sel">
+      <button class="sm" id="mdSelAll">☐ Chọn tất cả</button>
+      <span class="hint" id="mdSelHint" style="margin:0">Giữ Shift để chọn cả dải · kéo file thả vào thư mục bên trái để chuyển</span>
+      <button class="sm" id="mdSelMove" hidden>📁 Chuyển</button>
+      <button class="sm" id="mdSelDel" hidden>🗑 Xoá</button>
+      <button class="sm" id="mdSelMake" hidden>🎬 Dựng video</button>
+      <span class="sp"></span>
+      <button class="primary" id="mdUp">＋ Tải lên</button>
+    </div>
+    <input type="file" id="mdFile" multiple hidden accept="video/*,image/*,audio/*,.mp4,.mov,.m4v,.mkv,.webm,.heic,.mp3,.wav,.m4a">
+    <div class="md-grid" id="mdGrid"></div>
+    <div class="md-drop" id="mdEmpty" hidden><b>Thư mục đang trống.</b><br>Kéo thả file vào đây hoặc bấm để tải lên — điện thoại, laptop cùng mạng đều đẩy lên được.</div>
+  </div>
+</section>
+
+<section id="viewEl">
+  <div class="el-top">
+    <div class="el-stat"><small>Ký tự còn lại (tất cả key)</small><b id="elRem">–</b><span id="elRemSub"></span></div>
+    <div class="el-stat"><small>Đang dùng</small><b id="elActive">–</b><span id="elActiveSub"></span></div>
+    <div class="el-stat"><small>Key</small><b id="elCounts">–</b><span id="elCountsSub"></span></div>
+  </div>
+  <div id="elAlert"></div>
+  <div class="el-grid">
+    <div><div class="card">
+      <div class="el-h"><h2>API key ElevenLabs</h2><span class="sp"></span><button class="sm" id="elCheckAll">↻ Kiểm tra tất cả</button></div>
+      <div class="el-keys" id="elKeys"></div>
+      <details class="el-add" id="elAddBox"><summary>＋ Thêm key</summary>
+        <textarea id="elNewKey" rows="2" placeholder="Dán API key: sk_…  (nhiều key thì mỗi dòng 1 key)" autocomplete="off" spellcheck="false" autocapitalize="off"></textarea>
+        <div class="actions" style="margin-top:8px"><button class="primary" id="elAdd">Thêm</button><span class="msg" id="elAddMsg" style="margin:0"></span></div>
+        <p class="hint">Lấy key: elevenlabs.io → Developers → API Keys. Bật quyền <b>Text to Speech</b> và <b>User → Read</b> (để xem số ký tự còn lại). Key ưu tiên từ trên xuống; hết ký tự tự nhảy sang key dưới.</p>
+      </details>
+    </div></div>
+    <div>
+      <div class="card"><h2>Đọc thử</h2>
+        <textarea id="elText" maxlength="500">[excited] Mấy vợ ơi! Em này xịn lắm luôn á, mua liền đi nha!</textarea>
+        <div class="actions"><button class="primary" id="elSay">▶ Đọc thử</button><span class="msg" id="elSayMsg" style="margin:0"></span></div>
+        <audio id="elAudio" controls hidden></audio>
+      </div>
+      <div class="card"><div class="el-h"><h2>Thông báo</h2></div><div class="el-ev" id="elEvents"></div></div>
+    </div>
+  </div>
+</section>
+
+<dialog class="tt-set" id="stDlg">
+  <header><h3>📦 Nơi lưu kho media</h3><span class="sp"></span><button class="x" data-stclose>×</button></header>
+  <div class="body">
+    <div class="st-cur" id="stCur"></div>
+    <label>Thư mục mới trên máy chủ</label>
+    <input id="stPath" placeholder="VD: D:\ReviewMedia  hoặc  /Volumes/Data/ReviewMedia" spellcheck="false">
+    <div class="st-roots" id="stRoots"></div>
+    <div class="st-browse" id="stBrowse"></div>
+    <label class="chk"><input type="checkbox" id="stMove" checked> <span id="stMoveTxt">Chuyển toàn bộ dữ liệu hiện có sang</span></label>
+    <p class="hint">Bỏ chọn khi thư mục đích đã có sẵn kho (VD ổ cứng chép từ máy cũ sang) — app dùng luôn kho đó. Chọn thư mục chưa có kho thì sẽ tạo kho mới trống.</p>
+    <div class="prog" id="stProg"><i></i></div>
+  </div>
+  <footer><div class="msg" id="stMsg"></div><button data-stclose>Huỷ</button><button class="primary" id="stSave">Lưu</button></footer>
+</dialog>
+
+<dialog class="md-pv" id="mdPv">
+  <div class="media" id="mdPvMedia"></div>
+  <div class="body">
+    <div><label>Tên</label><input id="mdPvName"></div>
+    <div class="two"><div><label>Thư mục</label><input id="mdPvFolder" list="mdFolderList"></div><div><label>Thông tin</label><div class="msg" id="mdPvInfo" style="margin:6px 0 0"></div></div></div>
+  </div>
+  <footer><button class="del" id="mdPvDel">🗑 Xoá</button><a id="mdPvDl"><button>⬇ Tải về</button></a><span class="sp"></span><button data-mdclose>Đóng</button><button class="primary" id="mdPvSave">Lưu</button></footer>
+</dialog>
+<datalist id="mdFolderList"></datalist>
+
+<dialog class="md-pick" id="mdPick">
+  <div class="md-bar"><select id="mpFolder"></select><input id="mpQ" type="search" placeholder="Tìm clip…"><span class="sp"></span><button class="x" data-mpclose>×</button></div>
+  <div class="md-grid" id="mpGrid"></div>
+  <footer><span class="msg" id="mpMsg" style="margin:0">Chọn clip theo thứ tự muốn xếp cảnh.</span><span class="sp"></span><button data-mpclose>Huỷ</button><button class="primary" id="mpOk" disabled>Thêm</button></footer>
+</dialog>
+
+<div class="mu" id="mu" hidden><header id="muHead"><b id="muTitle"></b><span id="muSpeed"></span></header><div class="rows" id="muRows"></div></div>
 
 <dialog class="tt-modal" id="ttModal">
   <header><h3 id="mTitle">Thêm video</h3>
@@ -702,12 +1117,18 @@ $("#ttStatus").innerHTML += Object.entries(TT_ST).map(([k, l]) => `<option value
 
 function setView(v) {
   document.body.classList.toggle("view-tt", v === "tt");
+  document.body.classList.toggle("view-tpl", v === "tpl");
+  document.body.classList.toggle("view-media", v === "media");
+  document.body.classList.toggle("view-el", v === "el");
+  if (v === "el") elLoad(true);
+  if (v === "tpl") tpInit();
+  if (v === "media") mdLoad();
   document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.view === v));
   store.set("view", v);
   clearInterval(ttTimer);
   if (v === "tt") { ttLoadSet(); ttLoad(); ttTimer = setInterval(() => ttLoad().catch(() => {}), 15000); }
 }
-$("#nav").onclick = e => { const v = e.target.dataset.view; if (v) setView(v); };
+$("#nav").onclick = e => { const v = e.target.closest("[data-view]")?.dataset.view; if (v) setView(v); };
 
 let DEVS = [], ttFast = null, SET = {caption: "", hashtags: "#xuhuong", privacy: "public", every: 5, unit: 60};
 
@@ -879,6 +1300,12 @@ $("#ttRows").addEventListener("click", e => {
     ttPatch([{...it, schedule_at: localISO(new Date())}]);
 });
 $("#ttAdd").onclick = () => ttOpen(null);
+$("#ttFromMedia").onclick = () => mpOpen(async items => {        // video trong kho → bài nháp → mở sửa caption / lịch
+  try {
+    const r = await api("/api/tiktok/from-media", {method: "POST", body: JSON.stringify({ids: items.map(m => m.id)})});
+    await ttLoad(); ttOpen(r.items);
+  } catch (e) { alert(e.message); }
+}, "Đăng");
 $("#ttSelEdit").onclick = () => {
   const items = TT.filter(x => ttSel.has(x.id) && !ttLocked(x));
   items.length ? ttOpen(items) : alert("Các video đã chọn đều đã đăng / đang đăng, không sửa được.");
@@ -1067,17 +1494,680 @@ window.addEventListener("dragover", e => { if (hasFiles(e)) e.preventDefault(); 
 window.addEventListener("drop", e => {
   if (!hasFiles(e)) return;
   e.preventDefault();
+  document.body.classList.remove("dragging");
+  if (document.body.classList.contains("view-tpl")) return TP.busy || tpAdd(e.dataTransfer.files);
+  if (document.body.classList.contains("view-media")) return mdUpload(e.dataTransfer.files);
   if (!document.body.classList.contains("view-tt")) return;
   if (!$("#ttModal").open) ttOpen(null);
   if (M.mode === "add") mAddFiles(e.dataTransfer.files);
 });
+
+
+// ─── tính năng đang tạm dừng ──────────────────────────
+const FEATURE_TPL = false;                     // Dựng video: tạm ẩn (code vẫn giữ)
+const VIEWS = ["tt", "media", "el", ...(FEATURE_TPL ? ["tpl"] : [])];
+
+// ─── nơi lưu kho media ────────────────────────────────
+let ST = {info: null, sep: "/"};
+async function stOpen() {
+  $("#stMsg").textContent = ""; $("#stProg").style.display = "none"; $("#stSave").disabled = false;
+  $("#stDlg").showModal();
+  ST.info = await api("/api/media/storage").catch(e => ($("#stMsg").textContent = e.message, null));
+  if (!ST.info) return;
+  const i = ST.info;
+  $("#stCur").innerHTML = `Đang lưu ở: <code>${esc(i.path)}</code><br>${i.n} file · ${fmtSize(i.size)} · ổ còn trống ${fmtSize(i.free)}`;
+  $("#stMoveTxt").textContent = `Chuyển toàn bộ dữ liệu hiện có sang (${i.n} file · ${fmtSize(i.size)})`;
+  $("#stPath").value = ""; stBrowse("");
+}
+async function stBrowse(path) {
+  let r;
+  try { r = await api("/api/fs?path=" + encodeURIComponent(path)); } catch (e) { $("#stMsg").textContent = e.message; return; }
+  ST.sep = r.sep;
+  $("#stRoots").innerHTML = r.roots.map(x => `<button data-go="${esc(x)}">${esc(x)}</button>`).join("");
+  $("#stBrowse").innerHTML = `<div class="up" data-pick="${esc(r.path)}">✓ Chọn: ${esc(r.path)}</div>` +
+    (r.parent ? `<div class="up" data-go="${esc(r.parent)}">⬆ Lên thư mục trên</div>` : "") +
+    r.dirs.map(d => `<div data-go="${esc(r.path.replace(/[\\/]$/, "") + r.sep + d)}">📁 ${esc(d)}</div>`).join("");
+}
+$("#stDlg").addEventListener("click", e => {
+  if (e.target.closest("[data-stclose]")) return $("#stDlg").close();
+  const go = e.target.closest("[data-go]"); if (go) return stBrowse(go.dataset.go);
+  const pk = e.target.closest("[data-pick]"); if (pk) { $("#stPath").value = pk.dataset.pick + ST.sep + "ReviewMedia"; $("#stPath").focus(); }
+});
+$("#stSave").onclick = async () => {
+  const path = $("#stPath").value.trim(); if (!path) return ($("#stMsg").textContent = "Nhập hoặc chọn thư mục.");
+  const move = $("#stMove").checked;
+  if (!confirm(move ? `Chuyển ${ST.info?.n ?? ""} file sang\n${path}?\nTrong lúc chuyển, kho tạm khoá.` : `Dùng kho ở\n${path}?`)) return;
+  $("#stSave").disabled = true; $("#stProg").style.display = "block"; $("#stMsg").className = "msg"; $("#stMsg").textContent = "Đang chuyển…";
+  try {
+    const {job} = await api("/api/media/storage", {method: "POST", body: JSON.stringify({path, move})});
+    await waitJob(job, j => { $("#stProg i").style.width = (j.total ? 100 * j.done / j.total : 5) + "%";
+      if (j.total > 1) $("#stMsg").textContent = `Đang chuyển ${fmtSize(j.done)} / ${fmtSize(j.total)}…`; });
+    $("#stMsg").textContent = "✓ Đã đổi nơi lưu."; setTimeout(() => $("#stDlg").close(), 900); mdLoad();
+  } catch (e) { $("#stMsg").className = "msg err"; $("#stMsg").textContent = e.message; $("#stSave").disabled = false; }
+};
+$("#mdStoreBtn").onclick = stOpen;
+
+// ─── ElevenLabs: nhiều key, tự chuyển khi hết ký tự ──
+const EL_ST = {ok: ["Còn ký tự", "ok"], low: ["Sắp hết", "low"], exhausted: ["Hết ký tự", "bad"], invalid: ["Key sai", "bad"],
+  blocked: ["Bị chặn", "bad"], error: ["Lỗi", "bad"], unknown: ["Chưa rõ quota", ""]};
+let ELS = {keys: [], edit: null, voices: {}};
+const fmtN = n => n == null ? "?" : n.toLocaleString("vi-VN");
+const fmtDay = u => { const d = new Date(u * 1000); return `${p2(d.getDate())}/${p2(d.getMonth() + 1)}`; };
+async function elLoad(seen = false) {
+  let r; try { r = await api("/api/el"); } catch (e) { $("#elAlert").innerHTML = `<div class="el-alert">${esc(e.message)}</div>`; return; }
+  ELS.keys = r.keys;
+  const s = r.summary;
+  $("#elRem").textContent = fmtN(s.remaining);
+  $("#elRemSub").textContent = `ký tự · ${s.enabled} key đang bật`;
+  $("#elActive").textContent = s.active ? s.active.label : "Không có key dùng được";
+  $("#elActiveSub").textContent = s.active ? (s.active.remaining != null ? `còn ${fmtN(s.active.remaining)} ký tự` : "chưa rõ quota") : "thêm key mới bên dưới";
+  $("#elCounts").textContent = `${s.ok} ổn · ${s.low} sắp hết · ${s.bad} hết/lỗi`;
+  $("#elCountsSub").textContent = `${s.total} key`;
+  const bad = r.keys.filter(k => k.enabled && ["exhausted", "invalid", "blocked", "error"].includes(k.status));
+  const low = r.keys.filter(k => k.enabled && k.status === "low");
+  $("#elAlert").innerHTML = (!s.active ? `<div class="el-alert">⛔ Không còn key nào dùng được — đọc giọng sẽ lỗi. Thêm key mới.</div>` : "") +
+    (bad.length ? `<div class="el-alert">⚠ ${bad.map(k => `<b>${esc(k.label)}</b> (${EL_ST[k.status][0].toLowerCase()})`).join(", ")} — đã bỏ qua, tự dùng key khác.</div>` : "") +
+    (low.length ? `<div class="el-alert warn">⚠ Sắp hết: ${low.map(k => `<b>${esc(k.label)}</b> còn ${fmtN(k.remaining)}`).join(", ")}</div>` : "");
+  $("#elKeys").innerHTML = r.keys.length ? r.keys.map((k, i) => elKeyRow(k, i, s.active?.id === k.id)).join("")
+    : `<div class="msg">Chưa có key nào. Bấm “＋ Thêm key”.</div>`;
+  if (!r.keys.length) $("#elAddBox").open = true;
+  $("#elEvents").innerHTML = r.events.length ? r.events.map(e => `<div class="${e.level}"><i>${{error: "⛔", warn: "⚠️", info: "ℹ️"}[e.level]}</i><span>${esc(e.msg)}</span><time>${fmtWhen(e.t)}</time></div>`).join("")
+    : `<div><i></i><span class="msg">Chưa có thông báo.</span><time></time></div>`;
+  if (seen) { await api("/api/el/seen", {method: "POST"}).catch(() => {}); s.unread = 0; }
+  elBadge(s);
+}
+function elKeyRow(k, i, using) {
+  const [lbl, cls] = EL_ST[k.status] || ["?", ""];
+  const pct = k.limit ? Math.min(100, 100 * k.used / k.limit) : 0;
+  const v = k.voice_id ? `giọng ${esc(k.voice_id)}` : "giọng Adam";
+  const edit = ELS.edit === k.id ? `<div class="el-edit"><input data-elabel value="${esc(k.label)}" placeholder="Tên">
+      <select data-evoice><option value="">Adam (mặc định)</option>${(ELS.voices[k.id] || []).map(x => `<option value="${x.id}" ${x.id === k.voice_id ? "selected" : ""}>${esc(x.name)} · ${esc(x.category)}</option>`).join("")}
+      ${k.voice_id && !(ELS.voices[k.id] || []).some(x => x.id === k.voice_id) ? `<option value="${esc(k.voice_id)}" selected>${esc(k.voice_id)}</option>` : ""}</select>
+      <button class="sm primary" data-esave>Lưu</button><button class="sm" data-ecancel>Huỷ</button></div>` : "";
+  return `<div class="el-key st-${k.status} ${k.enabled ? "" : "off"}" data-id="${k.id}">
+    <div class="el-k1"><span class="el-ord">${i + 1}</span><b>${esc(k.label)}</b>
+      ${using ? `<span class="el-chip use">Đang dùng</span>` : ""}<span class="el-chip ${cls}">${k.enabled ? lbl : "Đã tắt"}</span>
+      <span class="sp"></span><label class="sw" title="Bật / tắt key"><input type="checkbox" data-en ${k.enabled ? "checked" : ""}><i></i></label></div>
+    <div class="el-k2"><code>${esc(k.key)}</code>${k.tier ? " · gói " + esc(k.tier) : ""} · ${v}</div>
+    ${k.limit ? `<div class="el-bar"><i style="width:${pct}%"></i></div>
+    <div class="el-k3"><span>còn <b>${fmtN(k.remaining)}</b> / ${fmtN(k.limit)} ký tự</span><span>${k.reset_unix ? "làm mới " + fmtDay(k.reset_unix) : ""}</span></div>` : ""}
+    ${k.note ? `<div class="el-note">${esc(k.note)}</div>` : ""}
+    ${edit}
+    <div class="el-ops"><button data-mv="-1" ${i ? "" : "disabled"} title="Ưu tiên hơn">↑</button><button data-mv="1" title="Ưu tiên sau">↓</button>
+      <button data-chk>↻ Kiểm tra</button><button data-ed>✎ Sửa / giọng</button><button data-del>🗑</button>
+      <span class="msg" style="margin:0 0 0 auto">${k.checked_at ? "kiểm tra " + fmtWhen(k.checked_at) : ""}</span></div>
+  </div>`;
+}
+function elBadge(s) { $("#elDot").hidden = !(s.unread || s.bad || !s.active && s.total); }
+$("#elKeys").addEventListener("click", async e => {
+  const row = e.target.closest(".el-key"); if (!row) return;
+  const id = row.dataset.id, i = ELS.keys.findIndex(k => k.id === id);
+  const b = e.target.closest("button"); if (!b) return;
+  try {
+    if (b.dataset.mv) {
+      const ids = ELS.keys.map(k => k.id), j = i + +b.dataset.mv; if (j < 0 || j >= ids.length) return;
+      [ids[i], ids[j]] = [ids[j], ids[i]];
+      await api("/api/el/order", {method: "POST", body: JSON.stringify({ids})});
+    } else if (b.hasAttribute("data-chk")) { b.disabled = true; b.textContent = "Đang kiểm tra…"; await api(`/api/el/keys/${id}/check`, {method: "POST"}); }
+    else if (b.hasAttribute("data-del")) { if (!confirm(`Xoá key “${ELS.keys[i].label}”?`)) return; await api(`/api/el/keys/${id}`, {method: "DELETE"}); }
+    else if (b.hasAttribute("data-ed")) {
+      ELS.edit = id; elLoad();
+      if (!ELS.voices[id]) api(`/api/el/keys/${id}/voices`).then(r => { ELS.voices[id] = r.voices; if (ELS.edit === id) elLoad(); }).catch(() => {});
+      return;
+    } else if (b.hasAttribute("data-ecancel")) { ELS.edit = null; }
+    else if (b.hasAttribute("data-esave")) {
+      await api(`/api/el/keys/${id}`, {method: "PATCH", body: JSON.stringify({label: row.querySelector("[data-elabel]").value, voice_id: row.querySelector("[data-evoice]").value})});
+      ELS.edit = null;
+    } else return;
+  } catch (err) { alert(err.message); }
+  elLoad();
+});
+$("#elKeys").addEventListener("change", async e => {
+  if (!e.target.matches("[data-en]")) return;
+  await api(`/api/el/keys/${e.target.closest(".el-key").dataset.id}`, {method: "PATCH", body: JSON.stringify({enabled: e.target.checked})}).catch(err => alert(err.message));
+  elLoad();
+});
+$("#elCheckAll").onclick = async () => {
+  const b = $("#elCheckAll"); b.disabled = true; b.textContent = "Đang kiểm tra…";
+  await api("/api/el/check", {method: "POST"}).catch(e => alert(e.message));
+  b.disabled = false; b.textContent = "↻ Kiểm tra tất cả"; elLoad();
+};
+$("#elAdd").onclick = async () => {               // chỉ cần dán key — tên tự đặt, giọng mặc định Adam
+  const keys = [...new Set($("#elNewKey").value.split(/[\s,;]+/).map(k => k.trim()).filter(k => k.length >= 20))];
+  if (!keys.length) return ($("#elAddMsg").className = "msg err", $("#elAddMsg").textContent = "Dán API key vào (dạng sk_…).");
+  $("#elAdd").disabled = true; $("#elAddMsg").className = "msg";
+  const ok = [], bad = [];
+  for (const [i, key] of keys.entries()) {
+    $("#elAddMsg").textContent = `Đang kiểm tra key ${i + 1}/${keys.length}…`;
+    try { const k = await api("/api/el/keys", {method: "POST", body: JSON.stringify({key})}); ok.push(k); }
+    catch (e) { bad.push(`…${key.slice(-4)}: ${e.message}`); }
+  }
+  $("#elNewKey").value = bad.length ? keys.filter(k => bad.some(b => b.startsWith("…" + k.slice(-4)))).join("\n") : "";
+  $("#elAddMsg").className = "msg" + (bad.length ? " err" : "");
+  $("#elAddMsg").textContent = [ok.length ? `✓ Đã thêm ${ok.map(k => `“${k.label}”` + (k.remaining != null ? ` (còn ${fmtN(k.remaining)})` : "")).join(", ")}` : "",
+    ...bad].filter(Boolean).join(" · ");
+  $("#elAdd").disabled = false; elLoad();
+};
+$("#elSay").onclick = async () => {
+  const text = $("#elText").value.trim(); if (!text) return;
+  $("#elSay").disabled = true; $("#elSayMsg").className = "msg"; $("#elSayMsg").textContent = "Đang đọc…";
+  try {
+    const r = await fetch("/api/el/test", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({text})});
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || r.statusText);
+    const a = $("#elAudio"); if (a.src) URL.revokeObjectURL(a.src);
+    a.src = URL.createObjectURL(await r.blob()); a.hidden = false; a.play().catch(() => {});
+    $("#elSayMsg").textContent = `key “${decodeURIComponent(r.headers.get("X-Key-Label") || "")}” · ${r.headers.get("X-Cost")} ký tự` + (r.headers.get("X-Switched") ? " · đã tự chuyển key" : "");
+  } catch (e) { $("#elSayMsg").className = "msg err"; $("#elSayMsg").textContent = e.message; }
+  $("#elSay").disabled = false; elLoad();
+};
+// chấm đỏ trên tab ElevenLabs khi có key hết / lỗi / thông báo mới (kiểm tra mỗi phút)
+const elPoll = () => api("/api/el/summary").then(elBadge).catch(() => {});
+elPoll(); setInterval(elPoll, 60000);
+
+// ─── tải lên kho media: chia khúc, song song, tải tiếp, bỏ qua file trùng ─────
+const DEVICE = store.get("device") || (/iPhone/.test(navigator.userAgent) ? "iPhone" : /iPad/.test(navigator.userAgent) ? "iPad"
+  : /Android/.test(navigator.userAgent) ? "Android" : /Mac/.test(navigator.userAgent) ? "Mac" : /Win/.test(navigator.userAgent) ? "Windows" : "Máy khác");
+const MU = {active: 0, max: 6, waiters: [], tasks: [], log: [], hideT: null, rT: 0};   // 6 = số kết nối tối đa trình duyệt mở tới 1 máy
+const fmtDur = s => s == null ? "" : s >= 60 ? `${Math.floor(s / 60)}:${p2(Math.round(s % 60))}` : `${Math.round(s * 10) / 10}s`;
+
+// mã nhanh: lấy mẫu 64 KB đầu / giữa / cuối + cỡ file (crypto.subtle không có trên http://IP-LAN nên tự băm).
+// Đọc ít để trên iPhone (file từ thư viện ảnh đọc chậm) bước này gần như tức thì.
+async function qhash(file) {
+  const S = 64 << 10, sz = file.size;
+  const parts = sz <= 3 * S ? [file] : [file.slice(0, S), file.slice(Math.floor(sz / 2 - S / 2), Math.floor(sz / 2 + S / 2)), file.slice(sz - S)];
+  let h1 = 0xdeadbeef ^ (sz >>> 0), h2 = 0x41c6ce57 ^ Math.floor(sz / 4294967296);
+  for (const part of parts) {
+    const b = new Uint8Array(await part.arrayBuffer());
+    for (let i = 0; i < b.length; i++) { h1 = Math.imul(h1 ^ b[i], 2654435761); h2 = Math.imul(h2 ^ b[i], 1597334677); }
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (h2 >>> 0).toString(16).padStart(8, "0") + (h1 >>> 0).toString(16).padStart(8, "0");
+}
+async function muSlot() { while (MU.active >= MU.max) await new Promise(r => MU.waiters.push(r)); MU.active++; }
+function muFree() { MU.active--; MU.waiters.shift()?.(); }
+function muPutOnce(id, idx, blob, t) {          // XHR để có tiến độ theo từng byte (fetch không báo tiến độ tải lên)
+  return new Promise((ok, bad) => {
+    const x = new XMLHttpRequest();
+    let last = 0;
+    x.open("PUT", `/api/media/${id}/chunk/${idx}`);
+    x.upload.onprogress = e => {
+      const d = e.loaded - last; last = e.loaded;
+      t.sent += d; MU.log.push([performance.now(), d]); muTick();
+    };
+    x.onload = () => {
+      if (x.status < 300) return ok();
+      let j = {}; try { j = JSON.parse(x.responseText); } catch {}
+      bad(new Error(j.detail || x.statusText));
+    };
+    x.onerror = x.ontimeout = () => bad(new Error("mất kết nối tới máy chủ"));
+    x.onloadend = () => { if (x.status >= 300 || !x.status) { t.sent -= last; last = 0; } };   // lỗi → trừ phần đã tính
+    x.send(blob);
+  });
+}
+async function muPut(id, idx, blob, t) {
+  for (let tries = 0; ; tries++) {
+    try { return await muPutOnce(id, idx, blob, t); }
+    catch (e) {
+      if (tries >= 4) throw e;
+      await new Promise(r => setTimeout(r, 800 * 2 ** tries));       // mạng chập chờn → thử lại
+    }
+  }
+}
+function muTick() {                              // vẽ lại bảng tiến độ tối đa ~6 lần/giây
+  if (MU.rT) return;
+  MU.rT = setTimeout(() => { MU.rT = 0; muRender(); }, 160);
+}
+function mediaUpload(file, folder = "") {
+  const t = {name: file.name, size: file.size, sent: 0, state: "hash", err: null, t0: performance.now()};
+  MU.tasks.push(t); muRender();
+  return (async () => {
+    try {
+      const r = await api("/api/media/init", {method: "POST", body: JSON.stringify({
+        name: file.name, size: file.size, qhash: await qhash(file), folder, device: DEVICE})});
+      if (r.dup) { t.state = "dup"; t.sent = t.size; muRender(); return r.item; }
+      t.state = "up";
+      const have = new Set(r.have), n = Math.ceil(file.size / r.chunk), jobs = [];
+      t.sent = Math.min(have.size * r.chunk, file.size);
+      for (let i = 0; i < n; i++) {
+        if (have.has(i)) continue;
+        await muSlot();
+        jobs.push(muPut(r.id, i, file.slice(i * r.chunk, Math.min((i + 1) * r.chunk, file.size)), t).finally(muFree));
+      }
+      await Promise.all(jobs);
+      t.state = "fin"; muRender();
+      const item = await api(`/api/media/${r.id}/done`, {method: "POST"});
+      t.state = "done"; t.sent = t.size; t.secs = (performance.now() - t.t0) / 1000; muRender();
+      return item;
+    } catch (e) { t.state = "err"; t.err = e.message; muRender(); throw e; }
+  })();
+}
+function muRender() {
+  const now = performance.now();
+  MU.log = MU.log.filter(([ts]) => now - ts < 4000);
+  const live = MU.tasks.filter(t => ["hash", "up", "fin"].includes(t.state));
+  const speed = MU.log.reduce((a, [, b]) => a + b, 0) / 4;
+  $("#mu").hidden = !MU.tasks.length;
+  $("#muTitle").textContent = live.length ? `Đang tải lên ${live.length} file` : `Đã xong ${MU.tasks.filter(t => t.state !== "err").length} file`;
+  $("#muSpeed").textContent = live.length && speed ? fmtSize(speed) + "/s" : "";
+  const st = t => ({hash: ["đang chuẩn bị…", ""], fin: ["đang kiểm tra…", ""], dup: ["đã có sẵn ✓", "ok"],
+      done: [`xong ✓ ${t.secs ? `· ${t.secs.toFixed(1)}s · ${fmtSize(t.size / t.secs)}/s` : ""}`, "ok"], err: [t.err, "err"]})[t.state]
+    || [`${Math.floor(100 * t.sent / (t.size || 1))}% · ${fmtSize(t.sent)} / ${fmtSize(t.size)}`, ""];
+  $("#muRows").innerHTML = MU.tasks.slice().reverse().slice(0, 30).map(t => { const [txt, cls] = st(t); return `<div class="r"><div><span class="n">${esc(t.name)}</span><span class="s ${cls}">${esc(txt)}</span></div>
+    ${["done", "dup", "err"].includes(t.state) ? "" : `<div class="bar"><i style="width:${t.size ? 100 * t.sent / t.size : 0}%"></i></div>`}</div>`; }).join("");
+  clearTimeout(MU.hideT);
+  if (!live.length && MU.tasks.length) MU.hideT = setTimeout(() => { if (!MU.tasks.some(t => t.state === "err")) { MU.tasks = []; muRender(); } }, 6000);
+}
+$("#muHead").onclick = () => $("#mu").classList.toggle("min");
+window.addEventListener("beforeunload", e => { if (MU.tasks.some(t => ["hash", "up", "fin"].includes(t.state))) e.preventDefault(); });
+
+// ─── kho media ────────────────────────────────────────
+let MD = {items: [], folders: [], sel: new Set(), folder: store.get("md.folder") ?? "*", seq: 0, last: -1, total: 0,
+  view: store.get("md.view") || "s"};
+const ALL = "*";
+const DRAG_T = "application/x-rv-media";
+const fLabel = f => f === ALL ? "Tất cả" : f === "" ? "Chưa phân loại" : f;
+function mdFolderOpts(cur, withNew = true) {
+  return `<option value="${ALL}">Tất cả thư mục</option><option value="">Chưa phân loại</option>` +
+    MD.folders.filter(f => f.folder).map(f => `<option value="${esc(f.folder)}">${esc(f.folder)} (${f.n})</option>`).join("") +
+    (withNew ? `<option value="__new">＋ Thư mục mới…</option>` : "");
+}
+async function mdFetch(folder, q, kind) {
+  const u = new URLSearchParams({q: q || "", kind: kind || ""});
+  if (folder !== ALL) u.set("folder", folder);
+  const r = await api("/api/media?" + u);
+  MD.folders = r.folders;
+  $("#mdFolderList").innerHTML = r.folders.filter(f => f.folder).map(f => `<option value="${esc(f.folder)}">`).join("");
+  return r;
+}
+async function mdLoad() {
+  const seq = ++MD.seq;
+  let r;
+  try { r = await mdFetch(MD.folder, $("#mdQ").value.trim(), $("#mdKind").value); } catch (e) { $("#mdStats").textContent = e.message; return; }
+  if (seq !== MD.seq) return;
+  MD.items = r.items; MD.total = r.stats.n;
+  if (MD.folder !== ALL && MD.folder !== "" && !r.folders.some(f => f.folder === MD.folder)) { MD.folder = ALL; store.set("md.folder", ALL); return mdLoad(); }
+  for (const id of [...MD.sel]) if (!r.items.some(i => i.id === id)) MD.sel.delete(id);
+  $("#mdStats").textContent = `${r.stats.n} file · ${fmtSize(r.stats.size)} · ổ trống ${fmtSize(r.stats.free)}`;
+  mdRenderFolders(); mdRender();
+}
+function mdRenderFolders() {
+  const un = MD.folders.find(f => f.folder === "")?.n || 0;
+  const row = (f, n, acts) => `<div class="md-f ${MD.folder === f ? "on" : ""}" data-f="${esc(f)}" title="${esc(fLabel(f))}">
+    <span>${f === ALL ? "🗂" : f === "" ? "📥" : "📁"}</span><span class="fn">${esc(fLabel(f))}</span>
+    ${acts ? `<span class="fa"><button data-ren title="Đổi tên">✎</button><button data-fdel title="Xoá thư mục">🗑</button></span>` : ""}
+    <span class="fc">${n}</span></div>`;
+  $("#mdFolders").innerHTML = row(ALL, MD.total) + row("", un) + `<div class="md-f sep"></div>` +
+    MD.folders.filter(f => f.folder).map(f => row(f.folder, f.n, true)).join("") +
+    `<div class="md-f new" data-new title="Tạo thư mục mới"><span>＋</span><span class="fn">Thư mục mới</span></div>`;
+}
+function mdCard(m, sel, order = 0, drag = false) {
+  const icon = {video: "🎬", image: "🖼", audio: "🎵"}[m.kind];
+  return `<div class="md-card ${sel ? "sel" : ""}" data-id="${m.id}" ${drag ? 'draggable="true"' : ""}>
+    <div class="th">${m.thumb ? `<img loading="lazy" decoding="async" src="/media/${m.id}/thumb.jpg" alt="" draggable="false">` : icon}</div>
+    <input type="checkbox" class="ck" ${sel ? "checked" : ""} tabindex="-1"><span class="hit" title="Chọn"></span>
+    ${m.dur ? `<span class="du">${fmtDur(m.dur)}</span>` : ""}<span class="ord">${order ? "#" + order : ""}</span>
+    <div class="inf"><div class="nm" title="${esc(m.name)}">${esc(m.name)}</div>
+      <div class="mt">${m.dur ? `<span class="md-d">${fmtDur(m.dur)} · </span>` : ""}${fmtSize(m.size)}${m.device ? " · " + esc(m.device) : ""}${m.folder && MD.folder === ALL ? " · 📁" + esc(m.folder) : ""}</div></div></div>`;
+}
+const MOBILE = matchMedia("(max-width:820px)");
+MOBILE.addEventListener("change", () => mdRender());
+function mdRender() {                          // vẽ lại cả lưới — chỉ khi đổi danh sách / kiểu xem
+  const g = $("#mdGrid");
+  g.className = "md-grid d-" + (MOBILE.matches ? "l" : MD.view);   // điện thoại: luôn danh sách, mỗi file 1 dòng
+  g.innerHTML = MD.items.map(m => mdCard(m, MD.sel.has(m.id), 0, true)).join("");
+  document.querySelectorAll("#mdView button").forEach(b => b.classList.toggle("on", b.dataset.v === MD.view));
+  $("#mdTitle").textContent = `${fLabel(MD.folder)} · ${MD.items.length}`;
+  $("#mdEmpty").hidden = !!MD.items.length;
+  mdBar();
+}
+function mdSync() {                            // chọn / bỏ chọn: chỉ đổi đúng ô, không nháy ảnh, không nhảy trang
+  for (const c of $("#mdGrid").children) {
+    const on = MD.sel.has(c.dataset.id);
+    c.classList.toggle("sel", on); c.querySelector(".ck").checked = on;
+  }
+  mdBar();
+}
+function mdBar() {
+  const n = MD.sel.size, vids = MD.items.filter(m => MD.sel.has(m.id) && m.kind === "video").length;
+  $("#mdSelMove").hidden = $("#mdSelDel").hidden = !n;
+  $("#mdSelMake").hidden = !FEATURE_TPL || !vids;
+  $("#mdSelHint").hidden = !!n;
+  const all = n && n === MD.items.length;
+  $("#mdSelAll").textContent = all ? "☑ Bỏ chọn" : n ? `☑ ${n} đã chọn` : "☐ Chọn tất cả";
+  $("#mdSelAll").disabled = !MD.items.length;
+  $("#mdSelDel").textContent = `🗑 Xoá ${n}`; $("#mdSelMove").textContent = `📁 Chuyển ${n}`; $("#mdSelMake").textContent = `🎬 Dựng video (${vids})`;
+}
+$("#mdView").onclick = e => { const v = e.target.closest("[data-v]")?.dataset.v; if (v) { MD.view = v; store.set("md.view", v); mdRender(); } };
+$("#mdSelAll").onclick = () => {
+  if (MD.sel.size === MD.items.length) MD.sel.clear(); else MD.items.forEach(m => MD.sel.add(m.id));
+  mdSync();
+};
+// nhấn giữ 1 dòng (~0,45s) = chọn, như app Ảnh trên iPhone
+let mdHold = null, mdHeld = false;
+$("#mdGrid").addEventListener("pointerdown", e => {
+  const c = e.target.closest(".md-card"); if (!c || e.pointerType === "mouse") return;
+  mdHeld = false;
+  const x0 = e.clientX, y0 = e.clientY;
+  mdHold = {x0, y0, t: setTimeout(() => {
+    mdHeld = true; const id = c.dataset.id;
+    MD.sel.has(id) ? MD.sel.delete(id) : MD.sel.add(id);
+    MD.last = MD.items.findIndex(m => m.id === id); mdSync();
+    navigator.vibrate?.(15);
+  }, 450)};
+});
+const mdHoldCancel = () => { if (mdHold) { clearTimeout(mdHold.t); mdHold = null; } };
+$("#mdGrid").addEventListener("pointermove", e => { if (mdHold && Math.hypot(e.clientX - mdHold.x0, e.clientY - mdHold.y0) > 10) mdHoldCancel(); });
+["pointerup", "pointercancel", "pointerleave"].forEach(ev => $("#mdGrid").addEventListener(ev, mdHoldCancel));
+$("#mdGrid").addEventListener("contextmenu", e => { if (e.target.closest(".md-card") && e.pointerType !== "mouse") e.preventDefault(); });
+$("#mdGrid").addEventListener("click", e => {
+  const c = e.target.closest(".md-card"); if (!c) return;
+  if (mdHeld) { mdHeld = false; return; }                // vừa nhấn giữ → không mở xem
+  const id = c.dataset.id, i = MD.items.findIndex(m => m.id === id);
+  if (e.shiftKey && MD.last >= 0) {                       // Shift: chọn cả dải
+    const [a, b] = [Math.min(MD.last, i), Math.max(MD.last, i)];
+    MD.items.slice(a, b + 1).forEach(m => MD.sel.add(m.id));
+  } else if (e.target.closest(".ck, .hit") || MD.sel.size || e.metaKey || e.ctrlKey) {
+    MD.sel.has(id) ? MD.sel.delete(id) : MD.sel.add(id);
+  } else return mdOpen(MD.items[i]);
+  MD.last = i; mdSync();
+});
+// kéo file (1 file hoặc cả nhóm đang chọn) thả vào thư mục
+$("#mdGrid").addEventListener("dragstart", e => {
+  const c = e.target.closest(".md-card"); if (!c) return;
+  const ids = MD.sel.has(c.dataset.id) ? [...MD.sel] : [c.dataset.id];
+  e.dataTransfer.setData(DRAG_T, JSON.stringify(ids)); e.dataTransfer.effectAllowed = "move";
+});
+const isMediaDrag = e => [...(e.dataTransfer?.types || [])].includes(DRAG_T);
+$("#mdFolders").addEventListener("dragover", e => {
+  const f = e.target.closest(".md-f[data-f]");
+  document.querySelectorAll(".md-f.over").forEach(x => x !== f && x.classList.remove("over"));
+  if (!f || f.dataset.f === ALL || !isMediaDrag(e)) return;
+  e.preventDefault(); e.dataTransfer.dropEffect = "move"; f.classList.add("over");
+});
+$("#mdFolders").addEventListener("dragleave", e => { const f = e.target.closest(".md-f"); if (f && !f.contains(e.relatedTarget)) f.classList.remove("over"); });
+$("#mdFolders").addEventListener("drop", async e => {
+  const f = e.target.closest(".md-f[data-f]"); if (!f || !isMediaDrag(e)) return;
+  e.preventDefault(); e.stopPropagation(); f.classList.remove("over");
+  await mdMove(JSON.parse(e.dataTransfer.getData(DRAG_T)), f.dataset.f);
+});
+async function mdMove(ids, folder) {
+  await api("/api/media/move?folder=" + encodeURIComponent(folder), {method: "POST", body: JSON.stringify({ids})}).catch(e => alert(e.message));
+  MD.sel.clear(); mdLoad();
+}
+async function mdNewFolder() {
+  const name = (prompt("Tên thư mục mới (VD: tên sản phẩm):") || "").trim(); if (!name) return null;
+  try { const r = await api("/api/folders", {method: "POST", body: JSON.stringify({name})}); return r.name; }
+  catch (e) { alert(e.message); return null; }
+}
+$("#mdFolders").addEventListener("click", async e => {
+  if (e.target.closest("[data-new]")) {
+    const n = await mdNewFolder(); if (n) { MD.folder = n; store.set("md.folder", n); MD.sel.clear(); mdLoad(); } return;
+  }
+  const row = e.target.closest(".md-f[data-f]"); if (!row) return;
+  const f = row.dataset.f;
+  if (e.target.closest("[data-ren]")) {
+    const nn = (prompt("Đổi tên thư mục:", f) || "").trim(); if (!nn || nn === f) return;
+    try { const r = await api("/api/folders", {method: "PATCH", body: JSON.stringify({name: f, new: nn})}); if (MD.folder === f) MD.folder = r.name; store.set("md.folder", MD.folder); }
+    catch (err) { return alert(err.message); }
+    return mdLoad();
+  }
+  if (e.target.closest("[data-fdel]")) {
+    const n = MD.folders.find(x => x.folder === f)?.n || 0;
+    if (!confirm(n ? `Xoá thư mục “${f}”? ${n} file bên trong chuyển về Chưa phân loại (không mất file).` : `Xoá thư mục trống “${f}”?`)) return;
+    await api("/api/folders/delete", {method: "POST", body: JSON.stringify({name: f})}).catch(err => alert(err.message));
+    if (MD.folder === f) MD.folder = ALL;
+    store.set("md.folder", MD.folder); return mdLoad();
+  }
+  MD.folder = f; store.set("md.folder", f); MD.sel.clear(); MD.last = -1; mdLoad();
+});
+$("#mdNewF").onclick = async () => { const n = await mdNewFolder(); if (n) { MD.folder = n; store.set("md.folder", n); mdLoad(); } };
+$("#mdKind").onchange = mdLoad;
+let mdQT; $("#mdQ").oninput = () => { clearTimeout(mdQT); mdQT = setTimeout(mdLoad, 250); };
+$("#mdUp").onclick = $("#mdEmpty").onclick = () => $("#mdFile").click();
+$("#mdFile").onchange = e => { mdUpload(e.target.files); e.target.value = ""; };
+function mdUpload(files) {
+  const folder = MD.folder === ALL ? "" : MD.folder;
+  let t; const refresh = () => { clearTimeout(t); t = setTimeout(mdLoad, 300); };   // nhiều file xong cùng lúc → nạp lại 1 lần
+  return Promise.all([...files].map(f => mediaUpload(f, folder).then(refresh).catch(() => {})));
+}
+window.addEventListener("dragenter", e => { if (hasFiles(e)) document.body.classList.add("dragging"); });
+window.addEventListener("dragleave", e => { if (!e.relatedTarget) document.body.classList.remove("dragging"); });
+$("#mdSelDel").onclick = async () => {
+  if (!confirm(`Xoá ${MD.sel.size} file khỏi kho? (video đã dựng không bị ảnh hưởng)`)) return;
+  await api("/api/media/delete", {method: "POST", body: JSON.stringify({ids: [...MD.sel]})}).catch(e => alert(e.message));
+  MD.sel.clear(); mdLoad();
+};
+$("#mdSelMove").onclick = async () => {
+  const names = MD.folders.filter(f => f.folder).map(f => f.folder);
+  const f = prompt(`Chuyển ${MD.sel.size} file vào thư mục (gõ tên có sẵn hoặc tên mới, để trống = Chưa phân loại):\n${names.join(" · ")}`,
+    MD.folder === ALL ? "" : MD.folder);
+  if (f !== null) await mdMove([...MD.sel], f.trim());
+};
+$("#mdSelMake").onclick = async () => {
+  const picked = MD.items.filter(m => MD.sel.has(m.id) && m.kind === "video");
+  MD.sel.clear(); mdSync();
+  setView("tpl"); await tpInit(); tpAddMedia(picked);
+};
+let MDPV = null;
+function mdOpen(m) {
+  MDPV = m;
+  const src = `/media/${m.id}/file`;
+  $("#mdPvMedia").innerHTML = m.kind === "video"         // bản xem trước nhẹ → phát ngay qua Wi-Fi
+    ? `<video src="/media/${m.id}/preview" ${m.thumb ? `poster="/media/${m.id}/thumb.jpg"` : ""} controls playsinline autoplay preload="metadata"></video>`
+    : m.kind === "image" ? `<img src="${src}" alt="">` : `<audio src="${src}" controls autoplay></audio>`;
+  $("#mdPvName").value = m.name.replace(/\.[^.]+$/, ""); $("#mdPvFolder").value = m.folder;
+  $("#mdPvInfo").textContent = [m.w && `${m.w}×${m.h}`, fmtDur(m.dur), fmtSize(m.size), m.device, fmtWhen(m.created_at)].filter(Boolean).join(" · ");
+  $("#mdPvDl").href = src + "?dl=1";
+  $("#mdPv").showModal();
+}
+function mdPvClose() { $("#mdPvMedia").innerHTML = ""; $("#mdPv").close(); }
+$("#mdPv").addEventListener("click", e => { if (e.target.closest("[data-mdclose]") || e.target === $("#mdPv")) mdPvClose(); });
+$("#mdPv").addEventListener("cancel", () => { $("#mdPvMedia").innerHTML = ""; });
+$("#mdPvSave").onclick = async () => {
+  try { await api(`/api/media/${MDPV.id}`, {method: "PATCH", body: JSON.stringify({name: $("#mdPvName").value, folder: $("#mdPvFolder").value})}); }
+  catch (e) { return alert(e.message); }
+  mdPvClose(); mdLoad();
+};
+$("#mdPvDel").onclick = async () => {
+  if (!confirm(`Xoá “${MDPV.name}” khỏi kho?`)) return;
+  await api("/api/media/delete", {method: "POST", body: JSON.stringify({ids: [MDPV.id]})});
+  mdPvClose(); mdLoad();
+};
+
+// ─── chọn video từ kho (Dựng video, TikTok) ───────────
+let MP = {items: [], order: [], folder: ALL, onPick: null, verb: "Thêm"};
+async function mpOpen(onPick = tpAddMedia, verb = "Thêm") {
+  Object.assign(MP, {order: [], onPick, verb}); $("#mpQ").value = ""; $("#mdPick").showModal(); await mpLoad();
+}
+async function mpLoad() {
+  const r = await mdFetch(MP.folder, $("#mpQ").value.trim(), "video").catch(() => null);
+  if (!r) return;
+  MP.items = r.items;
+  $("#mpFolder").innerHTML = mdFolderOpts(MP.folder, false); $("#mpFolder").value = MP.folder;
+  mpRender();
+}
+function mpRender() {
+  $("#mpGrid").className = "md-grid d-" + (MOBILE.matches ? "l" : "s");
+  $("#mpGrid").innerHTML = MP.items.length ? MP.items.map(m => mdCard(m, MP.order.includes(m.id), MP.order.indexOf(m.id) + 1)).join("")
+    : `<div class="msg">Chưa có video nào trong thư mục này.</div>`;
+  mpSync();
+}
+function mpSync() {
+  for (const c of $("#mpGrid").querySelectorAll(".md-card")) {
+    const i = MP.order.indexOf(c.dataset.id);
+    c.classList.toggle("sel", i >= 0); c.querySelector(".ck").checked = i >= 0;
+    c.querySelector(".ord").textContent = i >= 0 ? "#" + (i + 1) : "";
+  }
+  $("#mpOk").disabled = !MP.order.length; $("#mpOk").textContent = MP.order.length ? `${MP.verb} ${MP.order.length} video` : MP.verb;
+}
+$("#mpGrid").addEventListener("click", e => {
+  const c = e.target.closest(".md-card"); if (!c) return;
+  const i = MP.order.indexOf(c.dataset.id);
+  i >= 0 ? MP.order.splice(i, 1) : MP.order.push(c.dataset.id); mpSync();
+});
+$("#mpFolder").onchange = e => { MP.folder = e.target.value; mpLoad(); };
+let mpQT; $("#mpQ").oninput = () => { clearTimeout(mpQT); mpQT = setTimeout(mpLoad, 250); };
+$("#mdPick").addEventListener("click", e => { if (e.target.closest("[data-mpclose]")) $("#mdPick").close(); });
+$("#mpOk").onclick = () => {
+  const byId = Object.fromEntries(MP.items.map(m => [m.id, m]));
+  const picked = MP.order.map(id => byId[id]).filter(Boolean); $("#mdPick").close(); MP.onPick(picked);
+};
+
+// ─── dựng video theo template ─────────────────────────
+let TP = {tpls: [], cur: null, clips: [], seq: 0, busy: false, name: null, min: 25, max: 30};
+const tpTpl = () => TP.tpls.find(t => t.id === TP.cur);
+const fmtSec = x => (Math.round(x * 10) / 10).toFixed(1) + "s";
+const stamp = () => { const d = new Date(); return `${p2(d.getDate())}${p2(d.getMonth() + 1)}_${p2(d.getHours())}${p2(d.getMinutes())}`; };
+function tpMsg(t, err = false) { $("#tpMsg").textContent = t; $("#tpMsg").className = "msg" + (err ? " err" : ""); }
+
+async function tpInit() {
+  if (TP.tpls.length) return tpLoadOld();
+  const r = await api("/api/tpl/templates").catch(e => (tpMsg(e.message, true), null));
+  if (!r) return;
+  Object.assign(TP, {tpls: r.templates, min: r.min, max: r.max});
+  tpPick(store.get("tpl.cur") && r.templates.some(t => t.id === store.get("tpl.cur")) ? store.get("tpl.cur") : r.templates[0].id);
+  tpLoadOld();
+}
+function tpPick(id) {
+  if (TP.cur) tpSaveFields();
+  TP.cur = id; store.set("tpl.cur", id);
+  $("#tpList").innerHTML = TP.tpls.map(t => `<button class="tp-card ${t.id === id ? "on" : ""}" data-tp="${t.id}">
+    <b>${esc(t.name)}<span>~${t.target}s</span></b><small>${esc(t.desc)}</small></button>`).join("");
+  let saved = {}; try { saved = JSON.parse(store.get("tpl.f." + id) || "{}"); } catch {}
+  $("#tpFields").innerHTML = Object.entries(tpTpl().fields || {}).map(([k, f]) => {
+    const v = esc(saved[k] ?? f.default ?? "");
+    return `<div class="tp-f"><label>${esc(f.label)}</label>${f.list
+      ? `<textarea data-f="${k}" placeholder="Mỗi dòng 1 cảnh">${v}</textarea>`
+      : `<input data-f="${k}" value="${v}">`}</div>`;
+  }).join("");
+  if (!$("#tpName").value || $("#tpName").dataset.auto) { $("#tpName").value = `${id}_${stamp()}`; $("#tpName").dataset.auto = 1; }
+  tpRenderClips();
+}
+$("#tpList").onclick = e => { const b = e.target.closest("[data-tp]"); if (b && !TP.busy) tpPick(b.dataset.tp); };
+$("#tpName").oninput = () => delete $("#tpName").dataset.auto;
+function tpFields() { const o = {}; document.querySelectorAll("#tpFields [data-f]").forEach(el => o[el.dataset.f] = el.value); return o; }
+function tpSaveFields() { store.set("tpl.f." + TP.cur, JSON.stringify(tpFields())); }
+$("#tpFields").addEventListener("input", tpSaveFields);
+
+function tpAdd(files) {                       // tải từ máy → vào kho (thư mục "Dựng video") rồi dùng luôn
+  for (const f of files) {
+    if (!/^video\//.test(f.type) && !/\.(mp4|mov|m4v|mkv|webm|avi)$/i.test(f.name)) continue;
+    const c = {k: ++TP.seq, name: f.name, url: URL.createObjectURL(f), role: "", item: null, err: null};
+    c.up = mediaUpload(f, "Dựng video").then(m => (c.item = m)).catch(e => { c.err = e.message; throw e; }).finally(tpRenderClips);
+    c.up.catch(() => {});
+    TP.clips.push(c);
+  }
+  tpRenderClips();
+}
+function tpAddMedia(items) {                  // chọn từ kho → không phải tải lại
+  for (const m of items) TP.clips.push({k: ++TP.seq, name: m.name, item: m, role: "", up: Promise.resolve(m)});
+  tpRenderClips();
+}
+function tpRenderClips() {
+  const roles = (tpTpl()?.scenes || []).filter(s => s.layout !== "split").map(s => s.id);
+  const total = TP.clips.reduce((a, c) => a + (c.item?.dur || 0), 0);
+  $("#tpCount").textContent = TP.clips.length ? `· ${TP.clips.length} clip · ${fmtSec(total)} tư liệu` : "";
+  $("#tpClips").innerHTML = TP.clips.map((c, i) => `
+    <div class="tp-clip ${c.err ? "err" : ""}" data-k="${c.k}">
+      <span class="n">${i + 1}</span>
+      ${c.url ? `<video src="${c.url}#t=0.5" muted playsinline preload="metadata"></video>`
+        : `<video poster="/media/${c.item.id}/thumb.jpg" preload="none"></video>`}
+      <div style="min-width:0"><div class="nm" title="${esc(c.name)}">${esc(c.name)}</div>
+        <div class="sub">${c.err ? `<span style="color:var(--err)">${esc(c.err)}</span>` : c.item ? `${fmtSec(c.item.dur)} · ${c.item.w}×${c.item.h}` : "đang tải lên kho…"}
+          <select data-role title="Ghim vào cảnh"><option value="">Tự xếp</option>${roles.map(r => `<option ${c.role === r ? "selected" : ""}>${r}</option>`).join("")}</select></div></div>
+      <div class="ops"><button data-mv="-1" ${i ? "" : "disabled"} title="Lên">↑</button><button data-mv="1" ${i < TP.clips.length - 1 ? "" : "disabled"} title="Xuống">↓</button><button data-rm title="Bỏ">×</button></div>
+    </div>`).join("");
+  $("#tpMake").disabled = TP.busy || !TP.clips.length;
+}
+$("#tpClips").addEventListener("click", e => {
+  const row = e.target.closest(".tp-clip"); if (!row || TP.busy) return;
+  const i = TP.clips.findIndex(c => c.k === +row.dataset.k);
+  if (e.target.closest("[data-rm]")) { if (TP.clips[i].url) URL.revokeObjectURL(TP.clips[i].url); TP.clips.splice(i, 1); }
+  else if (e.target.closest("[data-mv]")) { const j = i + +e.target.closest("[data-mv]").dataset.mv; [TP.clips[i], TP.clips[j]] = [TP.clips[j], TP.clips[i]]; }
+  else return;
+  tpRenderClips();
+});
+$("#tpClips").addEventListener("change", e => {
+  if (!e.target.matches("[data-role]")) return;
+  TP.clips.find(c => c.k === +e.target.closest(".tp-clip").dataset.k).role = e.target.value;
+});
+const tpDrop = $("#tpDrop");
+tpDrop.onclick = () => $("#tpFile").click();
+$("#tpFile").onchange = e => { tpAdd(e.target.files); e.target.value = ""; };
+tpDrop.addEventListener("dragover", e => { e.preventDefault(); tpDrop.classList.add("over"); });
+tpDrop.addEventListener("dragleave", () => tpDrop.classList.remove("over"));
+tpDrop.addEventListener("drop", e => { e.preventDefault(); e.stopPropagation(); tpDrop.classList.remove("over"); document.body.classList.remove("dragging"); tpAdd(e.dataTransfer.files); });
+$("#tpPick").onclick = () => mpOpen();
+
+$("#tpMake").onclick = async () => {
+  if (TP.busy) return;
+  TP.busy = true; $("#tpMake").disabled = true; $("#tpProg").style.display = "block"; $("#tpProg i").style.width = "4%";
+  try {
+    tpMsg("Đang chờ tải clip lên xong…");
+    const items = await Promise.all(TP.clips.map(c => c.up));
+    tpMsg("Đang dựng…");
+    const name = $("#tpName").value.trim() || `${TP.cur}_${stamp()}`;
+    const {job} = await api("/api/tpl/make", {method: "POST", body: JSON.stringify({
+      template: TP.cur, name, fields: tpFields(),
+      clips: TP.clips.map((c, i) => ({id: items[i].id, role: c.role || null}))})});
+    const j = await waitJob(job, j => { $("#tpProg i").style.width = (j.total ? 100 * j.done / j.total : 4) + "%";
+      tpMsg(j.state === "queued" ? "Đang chờ video khác dựng xong…" : !j.total ? "Đang chuẩn bị…"
+        : j.done < j.total - 1 ? `Đang dựng cảnh ${j.done + 1}/${j.total - 1}…` : "Đang ghép cảnh + chèn chữ…"); });
+    tpMsg("");
+    await tpOpen(j.name); tpLoadOld();
+    if ($("#tpName").dataset.auto) $("#tpName").value = `${TP.cur}_${stamp()}`;
+  } catch (e) { tpMsg("Lỗi: " + e.message, true); }
+  TP.busy = false; $("#tpProg").style.display = "none"; tpRenderClips();
+};
+
+async function tpOpen(name) {
+  const m = await api("/api/tpl/project/" + encodeURIComponent(name));
+  TP.name = m.name;
+  const base = `/tpl/files/${encodeURIComponent(m.name)}/`, v = "?v=" + m.mtime;
+  const tpl = TP.tpls.find(t => t.id === m.template);
+  $("#tpEmpty").hidden = true; $("#tpRes").hidden = false;
+  $("#tpVideo").src = base + "draft.mp4" + v;
+  $("#tpDl").href = base + "draft.mp4";
+  $("#tpSheet").src = base + "preview.jpg" + v;
+  const ok = m.total >= TP.min - 0.05 && m.total <= TP.max + 0.05;
+  $("#tpMeta").innerHTML = `<b>${esc(m.name)}</b> · ${esc(tpl?.name || m.template)} · <span style="color:var(${ok ? "--ok" : "--err"})">${fmtSec(m.total)}</span> · ${m.shots.length} cảnh · chưa có tiếng`;
+  $("#tpWarn").innerHTML = (m.warn || []).map(w => `<div class="tp-warn">⚠ ${esc(w)}</div>`).join("");
+  $("#tpShots").innerHTML = m.shots.map((s, i) => `<tr><td>${i + 1}</td><td class="sc">${esc(s.scene)}</td><td>${fmtSec(s.dur)}</td>
+    <td>${esc(s.src.map(x => x.clip.replace(/^\d+_/, "")).join(" + "))}<div class="t">${s.texts.map(t => esc(t.t)).join(" · ")}</div></td></tr>`).join("");
+  $("#tpOld").value = m.name;
+  $("#tpToTt").disabled = false; $("#tpToTt").textContent = "→ Gửi sang TikTok";
+}
+async function tpLoadOld() {
+  const r = await api("/api/tpl/projects").catch(() => ({projects: []}));
+  $("#tpOld").innerHTML = `<option value="">— mở video đã dựng —</option>` +
+    r.projects.map(p => `<option value="${esc(p.name)}">${esc(p.name)} · ${p.total ? fmtSec(p.total) : ""}</option>`).join("");
+  if (TP.name) $("#tpOld").value = TP.name;
+  else if (r.projects.length) tpOpen(r.projects[0].name).catch(() => {});
+}
+$("#tpOld").onchange = e => e.target.value && tpOpen(e.target.value).catch(err => tpMsg(err.message, true));
+$("#tpToTt").onclick = async () => {
+  $("#tpToTt").disabled = true;
+  try { await api(`/api/tpl/project/${encodeURIComponent(TP.name)}/to-tiktok`, {method: "POST"}); $("#tpToTt").textContent = "✓ Đã thêm vào TikTok (Nháp)"; }
+  catch (e) { tpMsg(e.message, true); $("#tpToTt").disabled = false; }
+};
+
+// chặn bóp 2 ngón phóng to (iPhone bỏ qua user-scalable=no trong Safari)
+document.addEventListener("gesturestart", e => e.preventDefault());
+document.addEventListener("touchmove", e => { if (e.touches.length > 1) e.preventDefault(); }, {passive: false});
+
+// mở từ màn hình chính (app đã cài) → đánh dấu để CSS chừa tai thỏ / thanh vuốt
+if (navigator.standalone || matchMedia("(display-mode: standalone)").matches) document.body.classList.add("pwa");
 
 function setAdv(on) {
   document.body.classList.toggle("adv", on); if (!on) tab("s");
 }
 // Nâng cao: ẩn khỏi giao diện, chỉ mở bằng link ...:8765/?adv=1
 setAdv(new URLSearchParams(location.search).has("adv"));
-setView(store.get("view") === "tt" && !location.hash ? "tt" : "voice");
+{ // ?view=media → mở thẳng tab (link chia sẻ); không có thì nhớ tab lần trước
+  const v = new URLSearchParams(location.search).get("view") || store.get("view");
+  setView(VIEWS.includes(v) && !location.hash ? v : "voice");
+}
 loadMeta().then(() => {
   const p = new URLSearchParams(location.hash.slice(1)).get("p");   // link chia sẻ bài: #p=<tên>
   if (p) openProject(p).catch(() => history.replaceState(null, "", location.pathname));

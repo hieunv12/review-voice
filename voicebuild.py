@@ -50,12 +50,12 @@ TEST_LINES = [
 
 def _ff(*args: str) -> subprocess.CompletedProcess:
     return subprocess.run(["ffmpeg", "-hide_banner", "-y", *args],
-                          capture_output=True, text=True)
+                          capture_output=True, text=True, encoding="utf-8", errors="replace")
 
 
 def _dur(path: Path) -> float:
     r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
-                        "-of", "default=nw=1:nk=1", str(path)], capture_output=True, text=True)
+                        "-of", "default=nw=1:nk=1", str(path)], capture_output=True, text=True, encoding="utf-8", errors="replace")
     return float(r.stdout.strip() or 0)
 
 

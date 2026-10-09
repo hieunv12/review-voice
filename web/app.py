@@ -6,9 +6,12 @@ Engine VieNeu chạy 1 luồng (ONNX/CPU): mọi job xếp hàng qua 1 lock, UI 
 """
 from __future__ import annotations
 
+import gzip
 import io
 import json
+import os
 import re
+import shutil
 import sys
 import threading
 import time
@@ -16,18 +19,24 @@ import traceback
 import uuid
 import zipfile
 from pathlib import Path
+from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 import uvicorn  # noqa: E402
 from fastapi import FastAPI, HTTPException, Request  # noqa: E402
-from fastapi.responses import FileResponse, HTMLResponse, Response  # noqa: E402
+from fastapi.concurrency import run_in_threadpool  # noqa: E402
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response  # noqa: E402
+from fastapi.staticfiles import StaticFiles  # noqa: E402
 from pydantic import BaseModel  # noqa: E402
 
+import eleven as EL  # noqa: E402
+import media as MD  # noqa: E402
 import render as R  # noqa: E402
 import tiktok_adb as tta  # noqa: E402
 import voicebuild as vb  # noqa: E402
+import vtemplate as VT  # noqa: E402
 
 app = FastAPI()
 ENGINE_LOCK = threading.Lock()
@@ -51,12 +60,12 @@ def _project_dir(name: str) -> Path:
     return d
 
 
-def _run_job(fn, **info) -> str:
+def _run_job(fn, lock=ENGINE_LOCK, **info) -> str:
     jid = uuid.uuid4().hex[:10]
     JOBS[jid] = {"state": "queued", "done": 0, "total": 0, "error": None, **info}
 
     def work():
-        with ENGINE_LOCK:
+        with lock:
             JOBS[jid]["state"] = "running"
             try:
                 fn(JOBS[jid])
@@ -73,6 +82,11 @@ def _run_job(fn, **info) -> str:
 def _warm():
     # nạp model sẵn (~8s) để lần render đầu không phải chờ
     def load():
+        try:
+            import vieneu  # noqa: F401
+        except ImportError:                    # máy chủ chỉ dùng ElevenLabs (VD Windows) → bỏ qua giọng nội bộ
+            print("  (chưa cài VieNeu — tab Giọng đọc nội bộ tắt; ElevenLabs / Kho media / TikTok vẫn chạy)", flush=True)
+            return
         with ENGINE_LOCK:
             vb._engine()
     threading.Thread(target=load, daemon=True).start()
@@ -80,9 +94,38 @@ def _warm():
 
 # ─── pages / meta ─────────────────────────────────────────────────────────────
 
-@app.get("/", response_class=HTMLResponse)
-def index():
-    return (Path(__file__).parent / "index.html").read_text(encoding="utf-8")
+_PAGE: dict = {}
+
+
+@app.get("/")
+def index(request: Request):
+    """Trang chính: nén gzip (~118 KB → ~25 KB) + ETag → mở lại chỉ hỏi "có đổi không" (304)."""
+    f = Path(__file__).parent / "index.html"
+    st = f.stat()
+    if _PAGE.get("mtime") != st.st_mtime_ns:
+        raw = f.read_bytes()
+        _PAGE.update(mtime=st.st_mtime_ns, raw=raw, gz=gzip.compress(raw, 6), etag=f'"{st.st_mtime_ns:x}"')
+    h = {"ETag": _PAGE["etag"], "Cache-Control": "no-cache", "Vary": "Accept-Encoding"}
+    if request.headers.get("if-none-match") == _PAGE["etag"]:
+        return Response(status_code=304, headers=h)
+    if "gzip" in request.headers.get("accept-encoding", ""):
+        return Response(_PAGE["gz"], media_type="text/html; charset=utf-8", headers={**h, "Content-Encoding": "gzip"})
+    return Response(_PAGE["raw"], media_type="text/html; charset=utf-8", headers=h)
+
+
+app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
+
+
+@app.get("/manifest.webmanifest")
+def manifest():
+    # "Thêm vào màn hình chính": mở như app riêng (không thanh địa chỉ)
+    return JSONResponse({
+        "name": "Review Voice", "short_name": "Review", "lang": "vi", "start_url": "/", "scope": "/",
+        "display": "standalone", "background_color": "#0f1115", "theme_color": "#0f1115",
+        "icons": [{"src": "/static/icon-192.png", "sizes": "192x192", "type": "image/png"},
+                  {"src": "/static/icon-512.png", "sizes": "512x512", "type": "image/png"},
+                  {"src": "/static/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}],
+    }, media_type="application/manifest+json")
 
 
 @app.get("/api/meta")
@@ -470,6 +513,392 @@ def tt_file(name: str):
     if not re.fullmatch(r"[0-9a-f]{12}\.\w+", name) or not f.exists():
         raise HTTPException(404)
     return FileResponse(f)
+
+# ─── kho media (media.py) ─────────────────────────────────────────────────────
+# Mọi thiết bị đẩy file lên đây (chia khúc, song song, tải tiếp được); dựng video lấy clip từ kho.
+
+@app.exception_handler(EL.ElevenError)
+@app.exception_handler(MD.MediaError)
+@app.exception_handler(VT.TplError)
+async def _user_error(_req, e):
+    return JSONResponse({"detail": str(e)}, status_code=400)
+
+
+@app.on_event("startup")
+def _media_start():
+    threading.Thread(target=MD.cleanup, daemon=True).start()
+
+
+class MediaInit(BaseModel):
+    name: str
+    size: int
+    qhash: str
+    folder: str = ""
+    device: str = ""
+
+
+class MediaPatch(BaseModel):
+    name: str | None = None
+    folder: str | None = None
+
+
+class IdsReq(BaseModel):
+    ids: list[str]
+
+
+@app.get("/api/media")
+def media_list(folder: str | None = None, q: str = "", kind: str = ""):
+    return {"items": MD.items(folder, q.strip(), kind), "folders": MD.folders(), "stats": MD.stats()}
+
+
+@app.post("/api/media/init")
+def media_init(req: MediaInit):
+    return MD.init_upload(req.name, req.size, req.qhash, req.folder, req.device)
+
+
+@app.put("/api/media/{mid}/chunk/{idx}")
+async def media_chunk(mid: str, idx: int, request: Request):
+    data = await request.body()
+    await run_in_threadpool(MD.write_chunk, mid, idx, data)     # ghi đĩa ở luồng phụ, không chặn các khúc khác
+    return {"ok": True}
+
+
+@app.post("/api/media/{mid}/done")
+def media_done(mid: str):
+    return MD.finish(mid)
+
+
+@app.patch("/api/media/{mid}")
+def media_patch(mid: str, req: MediaPatch):
+    return MD.update(mid, req.name, req.folder)
+
+
+@app.post("/api/media/move")
+def media_move(req: IdsReq, folder: str):
+    return {"items": [MD.update(i, folder=folder) for i in req.ids]}
+
+
+@app.post("/api/media/delete")
+def media_delete(req: IdsReq):
+    return {"deleted": MD.delete(req.ids)}
+
+
+class StorageReq(BaseModel):
+    path: str
+    move: bool = True
+
+
+STORE_LOCK = threading.Lock()
+
+
+@app.get("/api/media/storage")
+def media_storage():
+    return MD.storage_info()
+
+
+@app.post("/api/media/storage")
+def media_storage_set(req: StorageReq):
+    if not req.path.strip():
+        raise HTTPException(400, "Chưa nhập thư mục.")
+
+    def fn(job):
+        job["total"] = 1
+        MD.set_storage(req.path, req.move, on_progress=lambda d, t: job.update(done=d, total=t))
+        job["done"] = job["total"]
+
+    return {"job": _run_job(fn, lock=STORE_LOCK)}
+
+
+@app.get("/api/fs")
+def fs_list(path: str = ""):
+    """Duyệt thư mục trên MÁY CHỦ (để chọn nơi lưu kho từ điện thoại / máy khác)."""
+    if os.name == "nt":
+        roots = [f"{c}:\\" for c in "CDEFGHIJKLMNOPQRSTUVWXYZ" if os.path.exists(f"{c}:\\")]
+    else:
+        vols = Path("/Volumes")
+        roots = [str(Path.home()), "/"] + ([str(v) for v in sorted(vols.iterdir()) if v.is_dir()] if vols.exists() else [])
+    p = Path(path).expanduser() if path else Path(MD.DIR).parent
+    try:
+        p = p.resolve()
+        dirs = sorted((c.name for c in p.iterdir() if c.is_dir() and not c.name.startswith((".", "$"))),
+                      key=str.lower)[:500]
+    except OSError as e:
+        raise HTTPException(400, f"Không mở được {p}: {e.strerror or e}") from None
+    return {"path": str(p), "parent": str(p.parent) if p.parent != p else "", "dirs": dirs, "roots": roots,
+            "sep": os.sep}
+
+
+class FolderReq(BaseModel):
+    name: str
+    new: str | None = None
+
+
+@app.post("/api/folders")
+def media_folder_new(req: FolderReq):
+    return {"name": MD.create_folder(req.name)}
+
+
+@app.patch("/api/folders")
+def media_folder_rename(req: FolderReq):
+    return {"name": MD.rename_folder(req.name, req.new or "")}
+
+
+@app.post("/api/folders/delete")
+def media_folder_delete(req: FolderReq):
+    return {"moved": MD.delete_folder(req.name)}
+
+
+@app.get("/media/{mid}/thumb.jpg")
+def media_thumb(mid: str):
+    f = MD.thumb_path(mid)
+    if not re.fullmatch(r"[0-9a-f]{12}", mid) or not f.exists():
+        raise HTTPException(404)
+    return FileResponse(f, headers={"Cache-Control": "public, max-age=31536000, immutable"})
+
+
+@app.get("/media/{mid}/preview")
+def media_preview(mid: str):
+    """Video: bản xem trước nhẹ nếu đã tạo xong, chưa có thì phát file gốc."""
+    f = MD.preview_path(mid)
+    if re.fullmatch(r"[0-9a-f]{12}", mid) and f.exists():
+        return FileResponse(f, media_type="video/mp4", headers={"Cache-Control": "private, max-age=86400"})
+    return media_file(mid)
+
+
+@app.get("/media/{mid}/file")
+def media_file(mid: str, dl: int = 0):
+    m = MD.get(mid)
+    return FileResponse(MD.path(mid), filename=m["name"] if dl else None,
+                        headers={"Cache-Control": "private, max-age=86400"})
+
+
+# ─── dựng video theo template (vtemplate.py) ─────────────────────────────────
+# Clip lấy từ kho media, dự án dựng ở videos/<tên>/.
+
+TPL_LOCK = threading.Lock()                    # ffmpeg dùng nhiều nhân → dựng lần lượt từng video
+
+
+def _tpl_dir(name: str) -> Path:
+    d = VT.OUT / _slug(name)
+    if not (d / "manifest.json").exists():
+        raise HTTPException(404, f"Chưa có video '{name}'.")
+    return d
+
+
+@app.get("/api/tpl/templates")
+def tpl_templates():
+    return {"templates": VT.list_templates(), "min": VT.MIN_TOTAL, "max": VT.MAX_TOTAL}
+
+
+class TplClip(BaseModel):
+    id: str                                    # id trong kho media
+    role: str | None = None
+
+
+class TplMakeReq(BaseModel):
+    template: str
+    name: str
+    clips: list[TplClip]
+    fields: dict[str, str] = {}
+
+
+@app.post("/api/tpl/make")
+def tpl_make(req: TplMakeReq):
+    name = _slug(req.name)
+    if not req.clips:
+        raise HTTPException(400, "Chưa có clip nào.")
+    srcs = []
+    for c in req.clips:
+        m = MD.get(c.id)
+        if m["kind"] != "video":
+            raise HTTPException(400, f"{m['name']}: không phải video.")
+        srcs.append((MD.path(c.id), Path(m["name"]).stem))
+    VT.load_template(req.template)
+
+    def fn(job):
+        # file trong kho tên là mã ngẫu nhiên → hardlink tạm theo tên gốc cho manifest dễ đọc
+        tmp = VT.OUT / f"_tmp_{uuid.uuid4().hex[:6]}"
+        tmp.mkdir(parents=True)
+        try:
+            named = []
+            for src, stem in srcs:                 # giữ tên gốc → clip tên "truoc.mp4" vẫn tự ghim
+                dst, k = tmp / f"{VT._slug(stem)}{src.suffix}", 1
+                while dst.exists():                # cùng clip chọn 2 lần / trùng tên
+                    dst, k = tmp / f"{VT._slug(stem)}_{k}{src.suffix}", k + 1
+                try:
+                    os.link(src, dst)
+                except OSError:
+                    shutil.copy2(src, dst)
+                named.append(dst)
+            VT.make(req.template, named, req.fields, name, roles=[c.role or None for c in req.clips],
+                    on_step=lambda i, n: job.update(done=i, total=n))
+            job["done"] = job["total"]
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    return {"job": _run_job(fn, lock=TPL_LOCK, name=name)}
+
+
+@app.get("/api/tpl/projects")
+def tpl_projects():
+    out = []
+    for m in sorted(VT.OUT.glob("*/manifest.json"), key=lambda p: -p.stat().st_mtime):
+        try:
+            j = json.loads(m.read_text(encoding="utf-8"))
+        except ValueError:
+            continue
+        if (m.parent / "draft.mp4").exists():
+            out.append({"name": m.parent.name, "template": j.get("template"), "total": j.get("total")})
+    return {"projects": out}
+
+
+@app.get("/api/tpl/project/{name}")
+def tpl_project(name: str):
+    d = _tpl_dir(name)
+    man = json.loads((d / "manifest.json").read_text(encoding="utf-8"))
+    man["name"], man["mtime"] = d.name, int((d / "draft.mp4").stat().st_mtime * 1000)
+    return man
+
+
+@app.get("/tpl/files/{name}/{path:path}")
+def tpl_files(name: str, path: str):
+    d = _tpl_dir(name)
+    f = (d / path).resolve()
+    if d.resolve() not in f.parents or not f.is_file():
+        raise HTTPException(404)
+    return FileResponse(f, headers={"Cache-Control": "no-store"},
+                        filename=f"{d.name}.mp4" if f.name == "draft.mp4" else f.name)
+
+
+@app.post("/api/tpl/project/{name}/to-tiktok")
+def tpl_to_tiktok(name: str):
+    """Chép video đã dựng sang danh sách TikTok (trạng thái Nháp, caption/hashtag mặc định)."""
+    d = _tpl_dir(name)
+    TT_FILES.mkdir(parents=True, exist_ok=True)
+    fname = f"{uuid.uuid4().hex[:12]}.mp4"
+    shutil.copy2(d / "draft.mp4", TT_FILES / fname)
+    st = tt_settings()
+    item = {"id": uuid.uuid4().hex[:10], "file": fname, "filename": f"{d.name}.mp4",
+            "size": (TT_FILES / fname).stat().st_size, "created_at": _tt_now(),
+            **_tt_fields(TTFields(title=d.name, caption=st["caption"], hashtags=st["hashtags"], privacy=st["privacy"]))}
+    with TT_LOCK:
+        _tt_save([item] + _tt_load())
+    return {"item": item}
+
+
+# ─── ElevenLabs: nhiều API key, tự chuyển khi hết ký tự (eleven.py) ───────────
+
+@app.on_event("startup")
+def _el_start():
+    EL.start_monitor()
+
+
+class ElKeyNew(BaseModel):
+    key: str
+    label: str = ""
+    voice_id: str = ""
+
+
+class ElKeyEdit(BaseModel):
+    label: str | None = None
+    voice_id: str | None = None
+    enabled: bool | None = None
+
+
+class ElTest(BaseModel):
+    text: str
+    voice_id: str | None = None
+
+
+@app.get("/api/el")
+def el_state():
+    return {"keys": EL.list_keys(), "summary": EL.summary(), "events": EL.events(80),
+            "default_voice": EL.DEFAULT_VOICE, "model": EL.MODEL, "low": EL.LOW}
+
+
+@app.get("/api/el/summary")
+def el_summary():
+    return EL.summary()
+
+
+@app.post("/api/el/keys")
+def el_add(req: ElKeyNew):
+    return EL.add(req.key, req.label, req.voice_id)
+
+
+@app.patch("/api/el/keys/{kid}")
+def el_edit(kid: str, req: ElKeyEdit):
+    return EL.update(kid, req.label, req.voice_id, req.enabled)
+
+
+@app.delete("/api/el/keys/{kid}")
+def el_remove(kid: str):
+    EL.remove(kid)
+    return {"ok": True}
+
+
+@app.post("/api/el/order")
+def el_order(req: IdsReq):
+    EL.reorder(req.ids)
+    return {"ok": True}
+
+
+@app.post("/api/el/check")
+def el_check_all():
+    return {"keys": EL.check_all()}
+
+
+@app.post("/api/el/keys/{kid}/check")
+def el_check(kid: str):
+    return EL.check(kid)
+
+
+@app.get("/api/el/keys/{kid}/voices")
+def el_voices(kid: str):
+    return {"voices": EL.voices(kid)}
+
+
+@app.post("/api/el/seen")
+def el_seen():
+    EL.mark_seen()
+    return {"ok": True}
+
+
+@app.post("/api/el/test")
+def el_test(req: ElTest):
+    if len(req.text) > 500:
+        raise HTTPException(400, "Đọc thử tối đa 500 ký tự.")
+    audio, info = EL.tts(req.text, req.voice_id or None)
+    return Response(audio, media_type="audio/mpeg", headers={
+        "X-Key-Label": quote(info["label"]), "X-Cost": str(info["cost"]), "X-Switched": "1" if info["switched"] else ""})
+
+
+# ─── TikTok: lấy video từ kho media ───────────────────────────────────────────
+
+@app.post("/api/tiktok/from-media")
+def tt_from_media(req: IdsReq):
+    """Tạo bài nháp TikTok từ video trong kho (hardlink — không tốn thêm dung lượng nếu cùng ổ)."""
+    st = tt_settings()
+    TT_FILES.mkdir(parents=True, exist_ok=True)
+    new = []
+    for mid in req.ids:
+        m = MD.get(mid)
+        if m["kind"] != "video" or m["ext"] not in TT_EXT:
+            raise HTTPException(400, f"{m['name']}: TikTok chỉ nhận {', '.join(sorted(TT_EXT))}.")
+        src = MD.path(mid)
+        fname = f"{uuid.uuid4().hex[:12]}{m['ext']}"
+        try:
+            os.link(src, TT_FILES / fname)
+        except OSError:
+            shutil.copy2(src, TT_FILES / fname)
+        new.append({"id": uuid.uuid4().hex[:10], "file": fname, "filename": m["name"], "size": m["size"],
+                    "created_at": _tt_now(), "media_id": mid,
+                    **_tt_fields(TTFields(title=Path(m["name"]).stem, caption=st["caption"], hashtags=st["hashtags"],
+                                          privacy=st["privacy"]))})
+    with TT_LOCK:
+        _tt_save(new + _tt_load())
+    TT_WAKE.set()
+    return {"items": new}
 
 
 def _lan_ip() -> str:

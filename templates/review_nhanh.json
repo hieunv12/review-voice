@@ -1,0 +1,86 @@
+{
+ "id": "review_nhanh",
+ "name": "Review nhanh",
+ "desc": "Hook 2s có chữ to → các cảnh cầm/dùng sản phẩm, cắt nhanh → chốt giá + kêu gọi mua. Khuôn mặc định cho son, kem, skincare.",
+ "target": 27,
+ "theme": {
+  "accent": "#FF4D8D"
+ },
+ "transition": {
+  "type": "cut"
+ },
+ "fields": {
+  "hook": {
+   "label": "Câu hook 2 giây đầu",
+   "default": "Trùi ui, mê em này quá trời!"
+  },
+  "product": {
+   "label": "Tên sản phẩm",
+   "default": ""
+  },
+  "captions": {
+   "label": "Chữ cho từng cảnh giữa (mỗi dòng 1 cảnh)",
+   "list": true,
+   "default": ""
+  },
+  "price": {
+   "label": "Giá",
+   "default": ""
+  },
+  "cta": {
+   "label": "Câu chốt",
+   "default": "Link ở giỏ hàng nha!"
+  }
+ },
+ "scenes": [
+  {
+   "id": "hook",
+   "dur": 2.4,
+   "motion": "punch",
+   "texts": [
+    {
+     "t": "{hook}",
+     "style": "hook"
+    }
+   ]
+  },
+  {
+   "id": "demo",
+   "each": true,
+   "min_count": 2,
+   "min": 1.6,
+   "max": 4.0,
+   "motion": "auto",
+   "texts": [
+    {
+     "t": "{product}",
+     "style": "label",
+     "first_only": true
+    },
+    {
+     "t": "{captions}",
+     "style": "caption"
+    }
+   ]
+  },
+  {
+   "id": "cta",
+   "dur": 3.2,
+   "motion": "zoom_out",
+   "in": "fade",
+   "in_dur": 0.25,
+   "texts": [
+    {
+     "t": "{price}",
+     "style": "price",
+     "start": 0.2
+    },
+    {
+     "t": "{cta}",
+     "style": "cta",
+     "start": 0.5
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,81 @@
+{
+ "id": "unbox",
+ "name": "Unbox nhanh",
+ "desc": "Tiêu đề → các cảnh bóc hộp tua nhanh 1.3x, cắt 1.5–2s → lộ sản phẩm (zoom chậm) → chốt. Cho hàng mới về, đơn hàng, quà tặng.",
+ "target": 26,
+ "theme": {
+  "accent": "#FF8A3D"
+ },
+ "transition": {
+  "type": "cut"
+ },
+ "fields": {
+  "title": {
+   "label": "Tiêu đề",
+   "default": "Unbox cùng tui nè!"
+  },
+  "product": {
+   "label": "Tên sản phẩm lộ diện",
+   "default": ""
+  },
+  "reveal": {
+   "label": "Câu lúc lộ sản phẩm",
+   "default": "Và đây là em nó!"
+  },
+  "cta": {
+   "label": "Câu chốt",
+   "default": "Link ở giỏ hàng nha!"
+  }
+ },
+ "scenes": [
+  {
+   "id": "hook",
+   "dur": 2.2,
+   "motion": "zoom_in",
+   "texts": [
+    {
+     "t": "{title}",
+     "style": "title"
+    }
+   ]
+  },
+  {
+   "id": "mo",
+   "each": true,
+   "min_count": 2,
+   "speed": 1.3,
+   "min": 1.3,
+   "max": 2.2,
+   "motion": "none"
+  },
+  {
+   "id": "reveal",
+   "dur": 3.6,
+   "motion": "zoom_in",
+   "in": "fadewhite",
+   "in_dur": 0.3,
+   "texts": [
+    {
+     "t": "{reveal}",
+     "style": "hook"
+    },
+    {
+     "t": "{product}",
+     "style": "label",
+     "start": 0.6
+    }
+   ]
+  },
+  {
+   "id": "cta",
+   "dur": 2.8,
+   "motion": "zoom_out",
+   "texts": [
+    {
+     "t": "{cta}",
+     "style": "cta"
+    }
+   ]
+  }
+ ]
+}

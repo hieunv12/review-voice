@@ -1,0 +1,136 @@
+{
+ "id": "truoc_sau",
+ "name": "Trước / Sau",
+ "desc": "Hook → TRƯỚC → SAU → màn chia đôi so sánh → chốt. Cho kem nền, che khuyết điểm, dưỡng da, miếng dán mụn. Đặt tên clip truoc.mp4 / sau.mp4 để ghim.",
+ "target": 26,
+ "theme": {
+  "accent": "#7A5CFF"
+ },
+ "transition": {
+  "type": "cut"
+ },
+ "fields": {
+  "hook": {
+   "label": "Câu hook",
+   "default": "Khác biệt rõ rệt luôn nè!"
+  },
+  "before": {
+   "label": "Nhãn trước",
+   "default": "TRƯỚC"
+  },
+  "after": {
+   "label": "Nhãn sau",
+   "default": "SAU"
+  },
+  "product": {
+   "label": "Tên sản phẩm",
+   "default": ""
+  },
+  "captions": {
+   "label": "Chữ cho cảnh dùng sản phẩm (mỗi dòng 1 cảnh)",
+   "list": true,
+   "default": ""
+  },
+  "cta": {
+   "label": "Câu chốt",
+   "default": "Link ở giỏ hàng nha!"
+  }
+ },
+ "scenes": [
+  {
+   "id": "hook",
+   "dur": 2.2,
+   "motion": "punch",
+   "texts": [
+    {
+     "t": "{hook}",
+     "style": "hook"
+    }
+   ]
+  },
+  {
+   "id": "truoc",
+   "dur": 3.0,
+   "motion": "zoom_in",
+   "texts": [
+    {
+     "t": "{before}",
+     "style": "tag"
+    }
+   ]
+  },
+  {
+   "id": "demo",
+   "each": true,
+   "min_count": 0,
+   "min": 1.6,
+   "max": 3.5,
+   "motion": "auto",
+   "texts": [
+    {
+     "t": "{product}",
+     "style": "label",
+     "first_only": true
+    },
+    {
+     "t": "{captions}",
+     "style": "caption"
+    }
+   ]
+  },
+  {
+   "id": "sau",
+   "dur": 3.0,
+   "motion": "zoom_in",
+   "in": "fade",
+   "in_dur": 0.3,
+   "texts": [
+    {
+     "t": "{after}",
+     "style": "tag"
+    }
+   ]
+  },
+  {
+   "id": "sosanh",
+   "layout": "split",
+   "refs": [
+    "truoc",
+    "sau"
+   ],
+   "dur": 3.5,
+   "in": "slideup",
+   "in_dur": 0.3,
+   "texts": [
+    {
+     "t": "{before}",
+     "style": "tag"
+    },
+    {
+     "t": "{after}",
+     "style": "tag",
+     "pos": [
+      200,
+      1060
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cta",
+   "dur": 3.0,
+   "motion": "zoom_out",
+   "texts": [
+    {
+     "t": "{product}",
+     "style": "label"
+    },
+    {
+     "t": "{cta}",
+     "style": "cta",
+     "start": 0.4
+    }
+   ]
+  }
+ ]
+}
